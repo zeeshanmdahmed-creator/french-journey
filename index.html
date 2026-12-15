@@ -1,69 +1,285 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>French Journey — Zero to C1 · Zeeshan Ahmed</title><meta name="theme-color" content="#0b1026"><style>
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#070b1d;color:#eef1ff} a{color:#8ec5ff} .wrap{max-width:1180px;margin:auto;padding:20px 16px 90px}
-header{padding:34px 24px;border-radius:28px;background:linear-gradient(135deg,#101a4d,#1b2a6b 45%,#6d1230);box-shadow:0 24px 60px #0008;position:relative;overflow:hidden}header:after{content:"FR";position:absolute;right:18px;top:8px;font-size:92px;font-weight:900;opacity:.14}
-h1{font-size:clamp(34px,6vw,64px);line-height:.95;margin:6px 0} .sub{color:#cfd8ff;max-width:720px;font-size:18px}.badge{display:inline-block;background:#f5c542;color:#111;padding:6px 12px;border-radius:999px;font-weight:800}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}.stat,.card{background:#111936;border:1px solid #26336e;border-radius:20px;padding:18px}.stat b{font-size:30px;display:block}
-nav{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow:auto;padding:12px 0;background:#070b1dee;backdrop-filter:blur(10px)}nav button{white-space:nowrap;border:1px solid #33448c;background:#121c42;color:#fff;padding:11px 16px;border-radius:999px;font-weight:700;cursor:pointer}nav button.on{background:#f5c542;color:#111;border-color:#f5c542}
-section{display:none}section.on{display:block}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.card h3{margin:.2em 0}.muted{color:#aeb9e8}.pill{display:inline-block;padding:4px 9px;border-radius:999px;background:#22306b;margin:3px;font-size:13px}
-label.task{display:flex;gap:12px;align-items:flex-start;background:#0d1533;border:1px solid #26336e;padding:14px;border-radius:16px;margin:10px 0;cursor:pointer}input[type=checkbox]{width:22px;height:22px;accent-color:#f5c542}
-.progress{height:14px;background:#1a2450;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:linear-gradient(90deg,#3b82f6,#f5c542,#ef4444);width:0}
-.btn{border:0;background:#f5c542;color:#111;font-weight:900;padding:12px 18px;border-radius:14px;cursor:pointer}.btn2{background:#22306b;color:#fff}
-.flash{min-height:190px;display:grid;place-items:center;text-align:center;cursor:pointer}.flash .fr{font-size:30px;font-weight:900}.flash .en{color:#f5c542;font-size:20px;margin-top:10px}
-table{width:100%;border-collapse:collapse}td,th{padding:11px;border-bottom:1px solid #26336e;text-align:left;vertical-align:top}.level{border-left:6px solid #f5c542}
-footer{color:#93a2d8;text-align:center;padding:28px} @media(max-width:640px){header{padding:26px 18px}.wrap{padding:12px 10px 80px}}
-</style></head><body><div class="wrap">
-<header><span class="badge">ZERO → C1 · FREE STACK</span><h1>French Journey</h1><p class="sub">Bonjour Zeeshan. One organised system: structured lessons + slow listening + sentence chunks + shadowing. 45 minutes daily, no paid courses needed.</p><p><b>by Zeeshan Ahmed</b> · Hyderabad → Paris mindset</p></header>
-<div class="stats"><div class="stat"><b id="streak">0</b>day streak</div><div class="stat"><b id="doneCount">0</b>tasks done</div><div class="stat"><b>45 min</b>daily system</div><div class="stat"><b>A1→C1</b>5 levels</div></div>
-<div class="card"><b>Overall progress</b><div class="progress"><i id="bar"></i></div><p class="muted" id="pct">0% complete</p></div>
-<nav id="nav"></nav>
-<section id="today"><h2>Today — 45 minute system</h2><div class="grid">
-<div class="card"><h3>10 min · Structure</h3><p>Learn French With Alexa aloud. Repeat every phrase, never silent.</p></div>
-<div class="card"><h3>15 min · Listening</h3><p>Alice Ayel / French Comprehensible Input. 3-pass: French subs → dual subs → no English.</p></div>
-<div class="card"><h3>10 min · Exercises</h3><p>TV5Monde A1 exercise. Lawless French only when a grammar pattern confuses you.</p></div>
-<div class="card"><h3>5 + 5 · Chunks + Shadow</h3><p>Save 5 full sentences in Anki. Shadow 5 minutes copying rhythm and liaison.</p></div></div>
-<div id="tasks"></div>
-<div class="card"><h3>Day 1 speaking</h3><p style="font-size:24px">Bonjour, je m'appelle Zeeshan. Je suis ingénieur civil. J'habite à Hyderabad. J'apprends le français.</p><p class="muted">bon-zhoor · zhuh mah-PEL · zhuh swee an-zhay-NYUR see-VEEL · zha-BEET ah Hyderabad</p><button class="btn" onclick="speak(frDay1)">Listen &amp; repeat</button> <button class="btn btn2" onclick="markToday()">Mark today done</button></div></section>
-<section id="roadmap"><h2>Roadmap A1 → C1</h2><div id="levels" class="grid"></div>
-<div class="card"><h3>Milestones &amp; tests</h3><table><tr><th>Level</th><th>Can do</th><th>Test</th></tr>
-<tr><td>A1</td><td>Introduce, family, home, food, numbers, present tense</td><td>1-min self intro, TV5 A1 test</td></tr>
-<tr><td>A2</td><td>Past/future, travel, shopping, routine</td><td>3-min story yesterday/tomorrow</td></tr>
-<tr><td>B1</td><td>Opinions, work, problems, experiences</td><td>5-min talk, RFI easy news summary</td></tr>
-<tr><td>B2</td><td>Debate, meetings, nuance, subjunctive basics</td><td>10-min argument both sides</td></tr>
-<tr><td>C1</td><td>Professional, academic, idioms, fast native media</td><td>15-min presentation + Q&amp;A</td></tr></table></div></section>
-<section id="lessons"><h2>Lessons by week</h2><div id="weeks" class="grid"></div></section>
-<section id="chunks"><h2>Sentence chunks</h2><p class="muted">Tap card to reveal. Learn phrases, not single words.</p><div class="card flash" id="flash" onclick="flip()"></div><p><button class="btn" onclick="prevCard()">← Prev</button> <button class="btn" onclick="nextCard()">Next →</button> <button class="btn btn2" onclick="speak(cards[i][0])">Speak</button> <span id="cardNo"></span></p>
-<div class="card"><h3>Pronunciation rules</h3><p><b>u</b> lips round, say ee · <b>ou</b> = oo · <b>eu</b> = uh round · <b>an/en</b> nasal ah · <b>on</b> nasal oh · <b>in</b> nasal eh · <b>r</b> throat · silent final consonants usually · liaison links words: les amis.</p></div></section>
-<section id="speak"><h2>Speaking prompts</h2><div id="prompts" class="grid"></div>
-<div class="card"><h3>Shadowing drill</h3><ol><li>Pick 30 seconds clear French.</li><li>Listen once, read French subtitles.</li><li>Speak at exact same time, copy music.</li><li>Record yourself, compare.</li><li>Repeat until smooth, then no subtitles.</li></ol><button class="btn" onclick="timer()">Start 5-min timer</button> <b id="clock"></b></div></section>
-<section id="resources"><h2>Resources — best of both worlds</h2><div id="res" class="grid"></div>
-<div class="card"><h3>Skip for now</h3><p>Paid Babbel/Busuu/italki, Duolingo as main course, innerFrench on day 1. Free stack first, speaking tutor only after A2 if needed.</p></div></section>
-<footer>French Journey · Petit à petit, l'oiseau fait son nid — little by little.</footer></div>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>French Journey — Zero to C1 | by Zeeshan Ahmed</title>
+<meta name="description" content="Learn French zero to C1: lessons, listening, speaking, reading, writing, flashcards, quiz, 30-day plan.">
+<style>
+:root{--bg:#f5f1e8;--card:#fffdf7;--ink:#1d2433;--mut:#5c6577;--acc:#1d4ed8;--acc2:#dc2626;--gold:#d97706;--line:#e3dcc9;--chip:#eef2ff;--ok:#15803d}
+body.dark{--bg:#141824;--card:#1e2436;--ink:#f1f3f9;--mut:#a7b0c4;--line:#333c55;--chip:#26304d}
+body.bright{--bg:#fff;--card:#fff;--line:#e5e7eb}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background-color:var(--bg);background-image:linear-gradient(rgba(220,38,38,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(220,38,38,.07) 1px,transparent 1px),linear-gradient(rgba(217,119,6,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(217,119,6,.13) 1px,transparent 1px);background-size:28px 28px,28px 28px,140px 140px,140px 140px}
+header{background:linear-gradient(120deg,#1e3a8a,#1d4ed8 55%,#b91c1c);color:#fff;padding:22px 0 16px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 14px}
+h1{margin:6px 0 0;font-size:clamp(28px,5vw,44px);letter-spacing:-.5px}.sub{opacity:.93;margin:6px 0 0;font-size:15px}
+.badge{display:inline-block;background:#fbbf24;color:#451a03;font-weight:800;border-radius:999px;padding:3px 12px;font-size:12px;letter-spacing:.06em}
+.hrow{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.themes button{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer}
+.themes button.on{background:#fff;color:#1e3a8a}
+nav{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:2px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;max-width:1080px;margin:0 auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:800;border-radius:999px;padding:9px 16px;cursor:pointer;font-size:14px}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#fff}
+main{padding:18px 14px 60px}.panel{display:none}.panel.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:14px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 3px 0 rgba(0,0,0,.05)}
+.card h3{margin:0 0 6px;font-size:18px}.card p{margin:0;color:var(--mut);line-height:1.5;font-size:14px}
+.lvl{font-size:30px;font-weight:900}.a1{color:#1d4ed8}.a2{color:#0891b2}.b1{color:#15803d}.b2{color:#d97706}.c1{color:#b91c1c}
+h2{font-size:26px;margin:8px 0 4px}.lead{color:var(--mut);margin:0 0 16px;line-height:1.55}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.subtab{border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;border-radius:10px;padding:8px 16px;cursor:pointer}
+.subtab.on{background:var(--gold);border-color:var(--gold);color:#fff}
+.lesson{background:var(--card);border:2px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.lesson>button{width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:15px 16px;cursor:pointer;display:flex;gap:12px;align-items:center}
+.num{background:var(--acc);color:#fff;font-weight:900;border-radius:10px;min-width:38px;height:38px;display:grid;place-items:center}
+.lesson h3{margin:0;font-size:17px}.lesson small{color:var(--mut)}.doneTag{margin-left:auto;color:var(--ok);font-weight:900;white-space:nowrap}
+.lbody{display:none;padding:2px 16px 16px;border-top:1px dashed var(--line)}.lbody.on{display:block}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.fr{font-weight:800}.pron{color:var(--acc2);font-style:italic}
+.say{background:var(--chip);border:0;border-radius:999px;padding:4px 10px;cursor:pointer;font-weight:800;color:var(--acc)}
+.note{background:var(--chip);border-left:5px solid var(--gold);border-radius:10px;padding:11px 13px;line-height:1.55;font-size:14px;margin:10px 0}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:800;cursor:pointer;font-size:15px}
+.btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}.btn.gold{background:var(--gold)}
+.bar{height:14px;background:var(--line);border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#1d4ed8,#dc2626);width:0;transition:width .4s}
+.stat{font-size:34px;font-weight:900}.flash{max-width:560px;margin:0 auto;text-align:center}
+.fcard{background:var(--card);border:3px solid var(--acc);border-radius:20px;min-height:225px;display:grid;place-items:center;padding:24px;cursor:pointer}
+.fcard .big{font-size:clamp(23px,5vw,35px);font-weight:900}.fcard .small{color:var(--mut);margin-top:8px;line-height:1.55}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.q{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.opt{display:block;width:100%;text-align:left;margin:7px 0;padding:11px 13px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer}
+.opt.right{background:#dcfce7;border-color:var(--ok);color:#14532d}.opt.wrong{background:#fee2e2;border-color:#dc2626;color:#7f1d1d}
+.why{font-size:14px;color:var(--mut);line-height:1.5}
+.task{display:flex;gap:11px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:9px}
+.task input{width:21px;height:21px;margin-top:2px;accent-color:var(--acc)}.task b{display:block}.task span{color:var(--mut);font-size:14px;line-height:1.45}
+.res a{color:var(--acc);font-weight:800;text-decoration:none}.res a:hover{text-decoration:underline}
+.tag{display:inline-block;background:var(--chip);color:var(--acc);font-weight:800;font-size:11px;border-radius:999px;padding:2px 9px;margin-bottom:7px}
+footer{color:var(--mut);text-align:center;padding:24px;font-size:13px}.timer{font-size:44px;font-weight:900;text-align:center}
+textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:var(--card);color:var(--ink)}
+</style></head><body>
+<header><div class="wrap hrow"><div>
+<span class="badge">ZERO → C1 · FREE STACK</span><h1>🇫🇷 French Journey</h1>
+<p class="sub">Bonjour Zeeshan. Real lessons inside — like your IELTS / PTE apps. 45 minutes daily, no paid courses.</p>
+<p class="sub"><b>by Zeeshan Ahmed</b> · Hyderabad → Paris mindset</p></div>
+<div class="themes"><button data-theme="" class="on">Vibrant</button> <button data-theme="bright">Bright</button> <button data-theme="dark">Dark</button></div>
+</div></header>
+<nav><div class="tabs" id="tabs"></div></nav>
+<main class="wrap" id="main"></main>
+<footer>French Journey · by Zeeshan Ahmed · Progress saves on this device · Speak aloud every day.</footer>
 <script>
-const $=s=>document.querySelector(s), frDay1="Bonjour, je m'appelle Zeeshan. Je suis ingénieur civil. J'habite à Hyderabad. J'apprends le français.";
-const tabs=[['today','Today'],['roadmap','Roadmap'],['lessons','Lessons'],['chunks','Chunks'],['speak','Speak'],['resources','Resources']];
-$('#nav').innerHTML=tabs.map((t,x)=>`<button class="${x?'':'on'}" onclick="show('${t[0]}',this)">${t[1]}</button>`).join('');
-function show(id,b){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');scrollTo({top:0,behavior:'smooth'})}
-$('#today').classList.add('on');
-const tasks=['Alexa lesson aloud — 10 min','Alice Ayel / French Comprehensible Input 3-pass — 15 min','TV5Monde exercise — 10 min','5 sentence chunks saved/reviewed — 5 min','Shadowing + record voice — 5 min','Speak 1 minute about my day'];
-let state=JSON.parse(localStorage.getItem('frenchJourney')||'{"done":{},"days":[]}');
-function save(){localStorage.setItem('frenchJourney',JSON.stringify(state));renderStats()}
-$('#tasks').innerHTML=tasks.map((t,x)=>`<label class="task"><input type="checkbox" data-k="today${x}" onchange="toggle(this)"><span><b>${t}</b></span></label>`).join('');
-function toggle(c){state.done[c.dataset.k]=c.checked;save()}
-function markToday(){let d=new Date().toISOString().slice(0,10);if(!state.days.includes(d))state.days.push(d);save();alert('Bravo Zeeshan! Today marked.')}
-function renderStats(){let boxes=[...document.querySelectorAll('input[type=checkbox]')];boxes.forEach(b=>b.checked=!!state.done[b.dataset.k]);let done=boxes.filter(b=>b.checked).length;$('#doneCount').textContent=done;let p=boxes.length?Math.round(done/boxes.length*100):0;$('#bar').style.width=p+'%';$('#pct').textContent=p+'% complete · '+done+'/'+boxes.length+' tasks';let days=new Set(state.days),st=0,d=new Date();while(days.has(d.toISOString().slice(0,10))){st++;d.setDate(d.getDate()-1)}$('#streak').textContent=st}
-const levels=[['A1','Weeks 1-8','Greetings, être/avoir, present, family, home, food, numbers','Alexa + Alice + TV5 A1'],['A2','Weeks 9-20','Past, future, travel, shopping, health, routine','Easy French slow + Piece of French + RFI start'],['B1','Months 6-12','Opinions, work, stories, passé composé vs imparfait','innerFrench + Pierre + RFI daily'],['B2','Year 2','Debate, meetings, subjunctive, conditionals, idioms','Native YouTube, news, podcasts'],['C1','Year 2-3','Professional fluency, nuance, humour, academic French','Native media only + speaking feedback']];
-$('#levels').innerHTML=levels.map(l=>`<div class="card level"><span class="pill">${l[1]}</span><h3>${l[0]}</h3><p>${l[2]}</p><p class="muted">${l[3]}</p><label class="task"><input type="checkbox" data-k="level${l[0]}" onchange="toggle(this)"><span>Milestone test passed</span></label></div>`).join('');
-const weeks=[['Week 1','Bonjour!','Greetings, name, country, job, numbers 1-20'],['Week 2','Ma famille','Family, possessives, être/avoir, descriptions'],['Week 3','Ma maison','Home, rooms, il y a, prepositions'],['Week 4','Manger','Food, café, je voudrais, partitives'],['Week 5','Ma journée','Routine, reflexive verbs, time'],['Week 6','En ville','Directions, transport, shopping, prices'],['Week 7','Hier','Passé composé, yesterday story'],['Week 8','Demain','Future proche, plans, weather'],['Weeks 9-12','A2 stories','Past vs background, travel, health'],['Months 4-6','Real life','Easy French, RFI, opinions'],['Months 7-12','B1 voice','Work, problems, experiences, debate basics'],['Year 2+','B2 to C1','Native media, professional French, idioms']];
-$('#weeks').innerHTML=weeks.map((w,x)=>`<div class="card"><span class="pill">${w[0]}</span><h3>${w[1]}</h3><p>${w[2]}</p><label class="task"><input type="checkbox" data-k="week${x}" onchange="toggle(this)"><span>Done + speaking test</span></label></div>`).join('');
-const cards=[["Bonjour, je m'appelle Zeeshan.","Hello, my name is Zeeshan."],["Je suis ingénieur civil.","I am a civil engineer."],["J'habite à Hyderabad.","I live in Hyderabad."],["J'apprends le français.","I am learning French."],["Comment ça va ?","How are you?"],["Je voudrais un café, s'il vous plaît.","I would like a coffee, please."],["Pouvez-vous répéter lentement ?","Can you repeat slowly?"],["Je ne comprends pas.","I don't understand."],["Qu'est-ce que ça veut dire ?","What does that mean?"],["Aujourd'hui, je travaille à la maison.","Today I work at home."],["Hier, j'ai regardé une vidéo en français.","Yesterday I watched a video in French."],["Demain, je vais pratiquer encore.","Tomorrow I will practise again."],["À mon avis, c'est une bonne idée.","In my opinion, it's a good idea."],["D'abord, ensuite, enfin.","First, then, finally."],["Petit à petit, je progresse.","Little by little, I am improving."]];
-let i=0,open=false;function draw(){$('#flash').innerHTML=`<div><div class="fr">${cards[i][0]}</div>${open?`<div class="en">${cards[i][1]}</div>`:'<p class="muted">tap to reveal</p>'}</div>`;$('#cardNo').textContent=(i+1)+'/'+cards.length}
-function flip(){open=!open;draw()}function nextCard(){i=(i+1)%cards.length;open=false;draw()}function prevCard(){i=(i-1+cards.length)%cards.length;open=false;draw()}draw();
-function speak(t){let u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.82;speechSynthesis.cancel();speechSynthesis.speak(u)}
-const prompts=['Introduce yourself 1 minute','Describe your home and family','What did you do yesterday?','Your work as civil engineer','Order food in a café','Ask directions in Paris','Your plan tomorrow','Opinion: learning languages online','Describe Hyderabad to a French friend','Tell a small story with dabord, ensuite, enfin'];
-$('#prompts').innerHTML=prompts.map((p,x)=>`<div class="card"><h3>${x+1}. ${p}</h3><p class="muted">Speak 60-90 seconds. Record, listen, repeat better.</p><label class="task"><input type="checkbox" data-k="prompt${x}" onchange="toggle(this)"><span>Recorded</span></label></div>`).join('');
-function timer(){let s=300;let iv=setInterval(()=>{$('#clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(--s<0){clearInterval(iv);$('#clock').textContent='Bravo!'}},1000)}
-const yt=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
-const res=[['Learn French With Alexa','A1 structure, English explanations',yt('Learn French With Alexa lesson 1')],['Alice Ayel','Slow stories, comprehensible input',yt('Alice Ayel French beginner story')],['French Comprehensible Input','A1 visual French only',yt('French Comprehensible Input A1')],['TV5Monde Apprendre','Free exercises A1-B2','https://apprendre.tv5monde.com/fr'],['Lawless French','Grammar when stuck','https://www.lawlessfrench.com/'],['Kwiziq French','Grammar gap quizzes','https://french.kwiziq.com/'],['Language Reactor','Dual subtitles + Anki export','https://www.languagereactor.com/'],['Easy French','Street interviews A2+',yt('Easy French street interview subtitles')],['Piece of French','Slow daily vlogs A2-B1',yt('Piece of French slow vlog')],['RFI Français Facile','Easy news, week 4-6 onward','https://francaisfacile.rfi.fr/'],['innerFrench','Clear French B1+',yt('innerFrench podcast')],['Français avec Pierre','Grammar in French B1+',yt('Français avec Pierre')],['Duolingo French','Optional 5-min habit only','https://www.duolingo.com/course/fr/en/Learn-French']];
-$('#res').innerHTML=res.map(r=>`<div class="card"><h3>${r[0]}</h3><p class="muted">${r[1]}</p><a href="${r[2]}" target="_blank" rel="noopener"><button class="btn">Open</button></a></div>`).join('');
-renderStats();
-</script></body></html>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem('fj2_'+k));return v??d}catch(e){return d}},set(k,v){localStorage.setItem('fj2_'+k,JSON.stringify(v))}};
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const esc=s=>s.replace(/'/g,"\\'");
+// [fr, sounds-like, english]
+const A1=[
+["Greetings & Politeness","Bonjour, merci, s'il vous plaît — your first 10 phrases",
+[["Bonjour !","bon-ZHOOR","Hello / Good morning"],["Bonsoir !","bon-SWAAR","Good evening"],["Merci beaucoup","mair-SEE boh-KOO","Thank you very much"],["S'il vous plaît","seel voo PLEH","Please (formal)"],["Excusez-moi","ex-koo-zay MWAH","Excuse me"],["Au revoir","oh ruh-VWAAR","Goodbye"],["À demain","ah duh-MAN","See you tomorrow"],["Oui / Non","wee / nohn","Yes / No"],["Pardon","par-DOHN","Sorry"],["Bonne journée !","bon zhoor-NAY","Have a good day!"]],
+"Use <b>vous</b> with strangers, elders, clients. <b>Tu</b> is only for friends/family. When unsure, vous is always safe.",
+"Say each phrase aloud 5 times. Then greet 3 real people today: Bonjour ! Merci ! Au revoir !"],
+["Introduce Yourself","Je m'appelle Zeeshan — your 30-second intro",
+[["Je m'appelle Zeeshan","zhuh ma-PEL","My name is Zeeshan"],["Je suis ingénieur civil","zhuh swee an-zhay-NYUR see-VEEL","I am a civil engineer"],["J'habite à Hyderabad","zha-BEET ah","I live in Hyderabad"],["Je suis indien","zhuh swee an-DYAN","I am Indian"],["J'apprends le français","zha-PRAHN luh frahn-SEH","I am learning French"],["Enchanté !","ahn-shahn-TAY","Nice to meet you!"],["Comment vous appelez-vous ?","ko-MAHN voo za-play VOO","What is your name?"],["D'où venez-vous ?","doo vuh-nay VOO","Where are you from?"],["Je parle anglais et hindi","zhuh parl ahn-GLEH ay an-DEE","I speak English and Hindi"],["Un peu de français","an puh duh frahn-SEH","A little French"]],
+"Pattern: <b>Je suis + profession</b> (no 'a' — je suis ingénieur, not 'un ingénieur' when stating your job).",
+"Say your full intro 10 times aloud. Record a voice note. Goal: say it without reading."],
+["Numbers, Days & Time","Count, prices, dates, appointments",
+[["un, deux, trois","an, duh, trwah","1, 2, 3"],["quatre, cinq, six","katr, sank, sees","4, 5, 6"],["sept, huit, neuf, dix","set, weet, nuhf, dees","7, 8, 9, 10"],["vingt, trente, quarante","van, trahnt, ka-RAHNT","20, 30, 40"],["cinquante, cent, mille","san-KAHNT, sahn, meel","50, 100, 1000"],["lundi, mardi, mercredi","lan-DEE, mar-DEE, mair-kruh-DEE","Mon, Tue, Wed"],["jeudi, vendredi","zhuh-DEE, vahn-druh-DEE","Thu, Fri"],["samedi, dimanche","sam-DEE, dee-MAHNSH","Sat, Sun"],["Quelle heure est-il ?","kel ur eh-TEEL","What time is it?"],["Il est neuf heures","eel eh nuhf UR","It is 9 o'clock"]],
+"French numbers 70/80/90 are odd: 70=soixante-dix (60+10), 80=quatre-vingts (4×20), 90=quatre-vingt-dix. Learn them as chunks.",
+"Count 1–20 aloud twice. Say today's day + time in French, 5 times."],
+["Family & People","Talk about your world",
+[["la famille","la fa-MEE","the family"],["le père / la mère","luh pair / la mair","father / mother"],["le frère / la sœur","luh frair / la sur","brother / sister"],["le fils / la fille","luh fees / la FEE","son / daughter"],["le mari / la femme","luh ma-REE / la fam","husband / wife"],["l'ami / l'amie","la-MEE","friend (m/f)"],["les enfants","lay zahn-FAHN","the children"],["grand / petit","grahn / puh-TEE","big / small"],["jeune / vieux","zhuhn / vyuh","young / old"],["gentil / gentille","zhahn-TEE","kind (m/f)"]],
+"Every noun has gender: <b>le</b> (masculine) or <b>la</b> (feminine). Always learn the word WITH le/la — it is part of the word.",
+"Describe 3 family members: C'est mon père. Il est gentil. (This is my father. He is kind.)"],
+["Daily Routine","Je me lève, je travaille — your day in French",
+[["Je me lève à six heures","zhuh muh lev ah sees UR","I get up at 6"],["Je prends le petit déjeuner","zhuh prahn luh puh-TEE day-zhuh-NAY","I have breakfast"],["Je vais au bureau","zhuh veh oh byoo-ROH","I go to the office"],["Je travaille toute la journée","zhuh tra-VY toot la zhoor-NAY","I work all day"],["Je rentre à la maison","zhuh RAHN-tr ah la meh-ZOHN","I return home"],["Je dîne avec ma famille","zhuh deen a-VEK ma fa-MEE","I have dinner with my family"],["Je me couche à onze heures","zhuh muh koosh ah onz UR","I go to bed at 11"],["toujours / souvent","too-ZHOOR / soo-VAHN","always / often"],["parfois / jamais","par-FWAH / zha-MEH","sometimes / never"],["d'abord, ensuite, enfin","da-BOR, ahn-SWEET, ahn-FAN","first, then, finally"]],
+"Reflexive verbs: je <b>me</b> lève, tu <b>te</b> lèves, il <b>se</b> lève. The little word changes with the person.",
+"Narrate your real day aloud in 6 sentences. Same time tomorrow — repetition builds fluency."],
+["Food & Café","Order like a local",
+[["Je voudrais un café","zhuh voo-DREH an ka-FAY","I would like a coffee"],["L'addition, s'il vous plaît","la-dee-SYOHN","The bill, please"],["le pain / le fromage","luh pan / luh fro-MAHZH","bread / cheese"],["l'eau / le thé / le jus","loh / luh tay / luh zhoo","water / tea / juice"],["le poulet / le poisson","luh poo-LEH / luh pwah-SOHN","chicken / fish"],["les légumes / les fruits","lay lay-GOOM / lay frwee","vegetables / fruits"],["C'est délicieux !","seh day-lee-SYUH","It's delicious!"],["Sans sucre, merci","sahn SOO-kr","Without sugar, thanks"],["Combien ça coûte ?","kom-BYAN sa koot","How much does it cost?"],["Je suis végétarien","zhuh swee vay-zhay-ta-RYAN","I am vegetarian"]],
+"<b>Je voudrais</b> (I would like) is polite. <b>Je veux</b> (I want) can sound demanding. Always voudrais + s'il vous plaît.",
+"Role-play: order coffee + bread, ask the price, ask for the bill. Aloud, 3 rounds."],
+["Travel & Directions","Airport, hotel, street — survival French",
+[["Où sont les toilettes ?","oo sohn lay twah-LET","Where are the toilets?"],["À gauche / à droite","ah gohsh / ah drwaht","Left / right"],["Tout droit","too drwah","Straight ahead"],["C'est loin ?","seh lwan","Is it far?"],["Je cherche la gare","zhuh shairsh la gar","I'm looking for the station"],["Un billet pour Paris","an bee-YEH poor pa-REE","A ticket to Paris"],["J'ai une réservation","zhay oon ray-zair-va-SYOHN","I have a reservation"],["la clé / la chambre","la klay / la SHAHM-br","key / room"],["Pouvez-vous m'aider ?","poo-vay VOO meh-DAY","Can you help me?"],["Je ne comprends pas","zhuh nuh kom-PRAHN pah","I don't understand"]],
+"Start every request with <b>Bonjour</b> first — in France, asking without greeting is rude. Bonjour + excusez-moi + question.",
+"Practise: Bonjour, excusez-moi, où est la gare ? Merci beaucoup ! — 5 times with gestures."],
+["Verbs: être, avoir, aller, faire","The 4 verbs that run French",
+[["je suis, tu es, il est","zhuh swee, too eh, eel eh","I am, you are, he is (être)"],["nous sommes, vous êtes, ils sont","noo som, voo zet, eel sohn","we are, you are, they are"],["j'ai, tu as, il a","zhay, too ah, eel ah","I have, you have, he has (avoir)"],["nous avons, vous avez, ils ont","noo za-VOHN, voo za-VAY, eel zohn","we/you/they have"],["je vais, tu vas, il va","zhuh veh, too vah, eel vah","I go, you go, he goes (aller)"],["nous allons, vous allez, ils vont","noo za-LOHN, voo za-LAY, eel vohn","we/you/they go"],["je fais, tu fais, il fait","zhuh feh, too feh, eel feh","I do/make (faire)"],["nous faisons, vous faites, ils font","noo fuh-ZOHN, voo fet, eel fohn","we/you/they do"],["J'ai faim / J'ai soif","zhay fan / zhay swaf","I'm hungry / thirsty (avoir!)"],["Il fait chaud / froid","eel feh shoh / frwah","It's hot / cold (faire!)"]],
+"French uses <b>avoir</b> for hunger/thirst/age: J'ai 30 ans (I have 30 years). <b>Faire</b> for weather. These 4 verbs appear in almost every conversation.",
+"Write + say 3 sentences with each verb about yourself. 12 sentences total."],
+["Present Tense -er Verbs","Parler, travailler, habiter — one pattern, 90% of verbs",
+[["je parle, tu parles, il parle","zhuh parl","I/you/he speak(s)"],["nous parlons, vous parlez, ils parlent","noo par-LOHN, voo par-LAY, eel parl","we/you/they speak"],["travailler","tra-va-YAY","to work"],["habiter","a-bee-TAY","to live (in a place)"],["regarder / écouter","ruh-gar-DAY / ay-koo-TAY","to watch / listen"],["manger / boire*","mahn-ZHAY / bwahr","to eat / drink (*irregular)"],["aimer / détester","eh-MAY / day-tes-TAY","to like / hate"],["Je travaille à Hyderabad","zhuh tra-VY","I work in Hyderabad"],["Nous regardons un film","noo ruh-gar-DOHN an feelm","We watch a film"],["Ils parlent français","eel parl frahn-SEH","They speak French"]],
+"Endings: je -e, tu -es, il -e, nous -ons, vous -ez, ils -ent. Je/tu/il/ils all sound the same — only nous/vous sound different. Easy!",
+"Conjugate travailler + habiter aloud. Then 5 true sentences about your life."],
+["Questions","Ask anything: où, quand, comment, pourquoi",
+[["Où ? Quand ? Comment ?","oo, kahn, ko-MAHN","Where? When? How?"],["Pourquoi ? Qui ? Quoi ?","poor-KWAH, kee, kwah","Why? Who? What?"],["Combien ? Quel ?","kom-BYAN, kel","How much/many? Which?"],["Est-ce que tu parles français ?","es-kuh too parl frahn-SEH","Do you speak French?"],["Où habitez-vous ?","oo a-bee-tay VOO","Where do you live?"],["Quand commence le cours ?","kahn ko-MAHNS luh koor","When does the class start?"],["Comment allez-vous ?","ko-MAHN ta-lay VOO","How are you? (formal)"],["Ça va bien, merci","sa va byan, mair-SEE","I'm well, thanks"],["Qu'est-ce que c'est ?","kes-kuh seh","What is this?"],["Pourquoi pas ?","poor-KWAH pah","Why not?"]],
+"Easiest question form: <b>Est-ce que</b> + normal sentence. Est-ce que tu viens ? = Are you coming? No word-order change needed.",
+"Ask 8 questions aloud about a friend: Où habites-tu ? Tu parles français ? etc."],
+["Negation & Small Words","Ne...pas and the glue words",
+[["Je ne parle pas français","zhuh nuh parl pah","I don't speak French"],["Je ne sais pas","zhuh nuh seh pah","I don't know"],["pas encore / plus jamais","pah zahn-KOR / ploo zha-MEH","not yet / never again"],["et / ou / mais","ay / oo / meh","and / or / but"],["parce que / donc","pars-kuh / dohnk","because / so"],["avec / sans / pour","a-VEK / sahn / poor","with / without / for"],["très / beaucoup / un peu","treh / boh-KOO / an puh","very / a lot / a little"],["ici / là / là-bas","ee-SEE / la / la-BAH","here / there / over there"],["aujourd'hui / demain / hier","oh-zhoor-DWEE / duh-MAN / yair","today / tomorrow / yesterday"],["maintenant / plus tard","man-tuh-NAHN / ploo tar","now / later"]],
+"Negation wraps the verb: je <b>ne</b> parle <b>pas</b>. In spoken French the 'ne' often drops: je sais pas. Learn the full form first.",
+"Turn 6 positive sentences negative aloud: Je parle français → Je ne parle pas français."],
+["Shopping & Money","Prices, sizes, paying",
+[["Je regarde, merci","zhuh ruh-GARD","I'm just looking, thanks"],["Vous avez la taille M ?","voo za-VAY la ty","Do you have size M?"],["C'est trop cher","seh troh shair","It's too expensive"],["Moins cher ?","mwan shair","Cheaper?"],["Je le prends","zhuh luh prahn","I'll take it"],["Par carte, s'il vous plaît","par kart","By card, please"],["En espèces","ahn es-PES","In cash"],["le magasin / le marché","luh ma-ga-ZAN / luh mar-SHAY","shop / market"],["ouvert / fermé","oo-VAIR / fair-MAY","open / closed"],["les soldes","lay sold","the sales"]],
+"<b>Je le prends</b> = I'll take it (le = it, masculine). For feminine: je la prends. Small words, big power.",
+"Role-play a shop: greet, ask size, ask price, pay by card, thank, goodbye."]
+];
+const PATHS={
+A2:[["Past Tense: Passé Composé","J'ai mangé, je suis allé — talk about yesterday. Auxiliaries avoir/être + past participle."],
+["Future: Futur Proche","Je vais partir demain. Aller + infinitive — the easy future you will use daily."],
+["Reflexive & Daily Life","Se lever, se coucher, se dépêcher — full routine narration."],
+["Comparisons","Plus grand que, moins cher que, le meilleur — compare cities, prices, people."],
+["Object Pronouns","Je le vois, je lui parle — le/la/les/lui/leur without repeating nouns."],
+["Health & Body","J'ai mal à la tête — doctor, pharmacy, symptoms."],
+["Work & Office","Réunion, projet, chantier, délai — your civil-engineering French starts here."],
+["Storytelling Basics","D'abord, ensuite, soudain, enfin — tell a 1-minute story in past tense."]],
+B1:[["Imparfait vs Passé Composé","Background vs event: Il pleuvait quand je suis parti. The B1 wall — climb it."],
+["Opinions & Reasons","Je pense que, à mon avis, parce que, donc, par contre — argue politely."],
+["Conditionnel","Je voudrais, ce serait, si j'avais… — polite requests and dreams."],
+["Subjonctif Intro","Il faut que tu viennes — after il faut que, je veux que, bien que."],
+["Relative Pronouns","Qui, que, où, dont — build longer, natural sentences."],
+["News & RFI","Journal en français facile daily: 10 min listening + transcript shadowing."],
+["Work French B1","Explain a project, a delay, a plan — chantier, béton, structure, planning."],
+["DELF B1 Skills","Listening, reading, writing (160+ words), speaking monologue + interaction."]],
+B2:[["Argumentation","Thèse, arguments, exemples, conclusion — structured debate French."],
+["Nuance & Connectors","Cependant, en revanche, d'ailleurs, en effet, malgré — sound educated."],
+["Hypotheses","Si + imparfait → conditionnel; si + plus-que-parfait → conditionnel passé."],
+["Passive & Reported Speech","Le pont a été construit en 2020. Il a dit qu'il viendrait."],
+["Professional Meetings","Présenter, négocier, convaincre — lead a meeting in French."],
+["Media French","Easy French street speed, innerFrench, Piece of French — no English subs."],
+["Writing B2","Formal letter, essay 250 words, clear paragraphs, register control."],
+["DELF B2 Skills","Argumentative listening/reading, defended opinion speaking."]],
+C1:[["Academic & Technical French","Read engineering articles, write reports: en ce qui concerne, il convient de…"],
+["Idioms & Register","Ça marche, du coup, en fait, quand même — native glue words, formal vs casual."],
+["Debate & Persuasion","Defend a position 10 minutes, handle interruptions, concede + counter."],
+["Literature & Culture","Read real French: articles, essays, short stories — dictionary only for key words."],
+["Precision Vocabulary","Synonym ladders: dire → affirmer, souligner, prétendre. Choose exact words."],
+["Listening Native Speed","HugoDécrypte, Arte, podcasts — 30 min daily, French subs only."],
+["Writing C1","Synthesis + argumentative essay, 300+ words, flawless connectors."],
+["DALF C1 Skills","Long documents, synthesis speaking, academic writing."]]}
+;
+const CHUNKS=[["Bonjour, je m'appelle Zeeshan","Hello, my name is Zeeshan"],["Je suis ingénieur civil","I am a civil engineer"],["J'habite à Hyderabad","I live in Hyderabad"],["J'apprends le français","I am learning French"],["Je ne comprends pas","I don't understand"],["Pouvez-vous répéter, s'il vous plaît ?","Can you repeat, please?"],["Plus lentement, s'il vous plaît","More slowly, please"],["Je voudrais un café","I would like a coffee"],["L'addition, s'il vous plaît","The bill, please"],["Où sont les toilettes ?","Where are the toilets?"],["Combien ça coûte ?","How much does it cost?"],["Je vais au bureau","I go to the office"],["Je travaille toute la journée","I work all day"],["C'est une bonne idée","That's a good idea"],["À demain !","See you tomorrow!"],["Bonne journée !","Have a good day!"],["Je suis fatigué","I am tired"],["Il fait beau aujourd'hui","The weather is nice today"],["On y va !","Let's go!"],["D'accord","Okay / Agreed"],["Bien sûr","Of course"],["Peut-être","Maybe"],["Tout de suite","Right away"],["Enchanté de vous rencontrer","Nice to meet you"]];
+const QUIZ=[
+["How do you say 'Thank you very much'?","Merci beaucoup",["Bonjour","Au revoir","S'il vous plaît"],"Merci = thank you, beaucoup = very much."],
+["'Je m'appelle Zeeshan' means…","My name is Zeeshan",["I live in Zeeshan","I am tired","I speak French"],"S'appeler = to be called."],
+["Choose: Je ___ ingénieur civil.","suis",["est","es","sont"],"Être: je suis, tu es, il est."],
+["'J'habite à Hyderabad' — habiter means…","to live (in a place)",["to work","to eat","to travel"],"Habiter = live/reside."],
+["How do you ask 'Where are the toilets?'","Où sont les toilettes ?",["Combien ça coûte ?","Quelle heure est-il ?","Comment allez-vous ?"],"Où = where."],
+["Je ___ un café, s'il vous plaît. (polite)","voudrais",["veux très","suis","ai faim"],"Je voudrais = I would like (polite)."],
+["'Je ne comprends pas' means…","I don't understand",["I don't speak","I don't know the price","I'm not hungry"],"Comprendre = to understand; ne…pas = not."],
+["Numbers: vingt, trente, quarante =","20, 30, 40",["12, 13, 14","20, 13, 40","2, 3, 4"],"Vingt=20, trente=30, quarante=40."],
+["'L'addition, s'il vous plaît' is used to…","ask for the bill",["order coffee","ask directions","say goodbye"],"L'addition = the bill/check."],
+["Tu ___ français ? (parler)","parles",["parle","parlons","parlez"],"Tu form ends -es: tu parles."],
+["'À demain' means…","See you tomorrow",["See you later today","Good night","Yesterday"],"Demain = tomorrow."],
+["J'ai faim means…","I'm hungry",["I'm thirsty","I'm tired","I'm late"],"French uses avoir: literally 'I have hunger'."],
+["'À gauche' means…","to the left",["to the right","straight ahead","far away"],"Gauche=left, droite=right."],
+["Nous ___ à Hyderabad. (habiter)","habitons",["habite","habitez","habitent"],"Nous form ends -ons."],
+["'C'est délicieux !' means…","It's delicious!",["It's expensive","It's far","It's closed"],"Délicieux = delicious."],
+["How do you say 'I work all day'?","Je travaille toute la journée",["Je dors toute la journée","Je mange au bureau","Je vais à Paris"],"Travailler = to work."],
+["'Excusez-moi' is used to…","get attention / apologise politely",["say thank you","order food","introduce yourself"],"Excusez-moi = excuse me (vous form)."],
+["Ils ___ français. (parler)","parlent",["parle","parlons","parles"],"Ils form ends -ent (silent)."],
+["'Bonne journée !' means…","Have a good day!",["Good night","Happy birthday","Good luck"],"Journée = day (duration)."],
+["Je vais ___ bureau.","au",["à la","aux","du"],"À + le = au. Je vais au bureau."]];
+const PLAN30=["Day 1 — Greetings + your intro, aloud 10×","Day 2 — Numbers 1–20, days, time","Day 3 — Family words + describe 3 people","Day 4 — Daily routine narration","Day 5 — Café role-play + food words","Day 6 — Travel survival phrases","Day 7 — Review Week 1 + 30-sec voice note","Day 8 — Être / avoir full conjugation","Day 9 — Aller / faire + weather","Day 10 — -er verbs pattern","Day 11 — Questions: où/quand/comment","Day 12 — Negation ne…pas drills","Day 13 — Shopping role-play","Day 14 — Review + quiz, aim 16/20","Day 15 — Alice Ayel story, 3-pass method","Day 16 — TV5Monde A1 exercises ×3","Day 17 — Chunks flashcards full deck","Day 18 — Shadowing 10 min, record yourself","Day 19 — Write 10 sentences about your life","Day 20 — Speak 2 min: my day, my work","Day 21 — Review + voice note intro v2","Day 22 — Passé composé intro (j'ai mangé)","Day 23 — Futur proche (je vais partir)","Day 24 — Comparisons plus/moins que","Day 25 — Easy French video, French subs","Day 26 — Work French: chantier, projet, délai","Day 27 — RFI facile first listen + transcript","Day 28 — Full quiz + weak lessons repeat","Day 29 — Speak 3 min without reading","Day 30 — A1 test day: intro, routine, café, travel"];
+const RES=[
+["Learn French With Alexa","YouTube · A1–A2 · structured lessons in English","https://www.youtube.com/results?search_query=Learn+French+With+Alexa+lesson+1"],
+["Alice Ayel","YouTube · A1–A2 · slow stories, comprehensible input","https://www.youtube.com/results?search_query=Alice+Ayel+French+beginner+story"],
+["French Comprehensible Input","YouTube · A1 · 100% French, visual, numbered series","https://www.youtube.com/results?search_query=French+Comprehensible+Input+absolute+beginners"],
+["TV5Monde Apprendre","Website · A1–B2 · free exercises from real videos","https://apprendre.tv5monde.com/fr"],
+["Lawless French","Website · grammar + verbs in plain English","https://www.lawlessfrench.com/"],
+["Kwiziq French","Website · adaptive grammar gap-fixing (freemium)","https://french.kwiziq.com/"],
+["Language Reactor","Chrome extension · dual subtitles + Anki export","https://www.languagereactor.com/"],
+["Easy French","YouTube · A2–B1 · street interviews, dual subs","https://www.youtube.com/results?search_query=Easy+French+street+interview"],
+["Piece of French","YouTube · A2–B1 · slow daily-life vlogs","https://www.youtube.com/results?search_query=Piece+of+French+slow+vlog"],
+["RFI Français Facile","Website · A2–B2 · slow news + transcript (from week 4)","https://francaisfacile.rfi.fr/"],
+["innerFrench","YouTube/Podcast · B1–B2 · clear French, real topics","https://www.youtube.com/results?search_query=innerFrench"],
+["Français avec Pierre","YouTube · A2–B2 · grammar in simple French","https://www.youtube.com/results?search_query=Francais+avec+Pierre"],
+["Duolingo French","App · habit only, 5 min — not your main course","https://www.duolingo.com/course/fr/en/Learn-French"]];
+const SKILLS={
+Listening:["🎧 Listening — ears first","Slow French you understand 80% beats fast French you understand 20%. That is comprehensible input.",
+[["3-Pass Method","Pass 1: French subtitles, main idea. Pass 2: dual subtitles (Language Reactor), catch phrases. Pass 3: no English, sounds → meaning."],
+["Daily Sources by Level","A1: Alice Ayel, French Comprehensible Input. A2: Easy French, Piece of French. B1: RFI facile, innerFrench. B2+: HugoDécrypte, Arte."],
+["Dictation Drill","Play 10 seconds. Pause. Write what you heard. Replay with transcript. Mark the joins — liaisons are where words hide."],
+["Rule","French subtitles only after week 2. English subtitles train reading, not listening."]]],
+Speaking:["🗣️ Speaking — from day one","You don't learn to speak by studying speaking. You learn by speaking badly, daily, aloud.",
+[["Shadowing 5 min","Play a clear clip (Alice/innerFrench) at 0.85×. Speak at the exact same time, copy rhythm + liaison. Record weekly."],
+["60-Second Monologue","Pick one: my day / my work / my family / my city. Speak 60 seconds, no stopping. Same topic 7 days — watch it get easy."],
+["Chunk Speaking","Use flashcards as prompts: see English, say French aloud before flipping. Recall beats recognition."],
+["Rule","Speak aloud every study session. Silent French does not become spoken French."]]],
+Reading:["📖 Reading — chunks in context","Read slightly above your level, guess from context, look up only words that block meaning.",
+[["A1–A2 Reading","TV5Monde exercises, Lawless French readings, Alice Ayel transcripts. 10 min daily."],
+["Sentence Mining","Save whole useful sentences to flashcards — never isolated words. Grammar rides inside the chunk."],
+["B1+ Reading","RFI articles with transcript, then real news. Mark connectors: cependant, donc, par contre."],
+["Rule","If you look up every word, text is too hard. Drop one level."]]],
+Writing:["✍️ Writing — small daily output","Five true sentences daily beats one perfect essay monthly.",
+[["Daily 5","Write 5 sentences about today: routine, work, family, food, tomorrow. Use today's lesson pattern."],
+["A1 Writing","Intro paragraph: name, city, job, family, likes. Master it, then expand weekly."],
+["B1–B2 Writing","Opinion paragraph: Je pense que… parce que… par contre… donc… 120–250 words."],
+["Rule","Write, then read aloud. Your ear catches errors your eye misses."]]]};
+const TABS=["Home","Lessons","Listening","Speaking","Reading","Writing","Flashcards","Quiz","30-Day Plan","Resources","Roadmap"];
+let doneLessons=store.get('lessons',[]),doneTasks=store.get('tasks',[]);
+function progress(){const total=A1.length+PLAN30.length,done=doneLessons.length+doneTasks.length;return{total,done,pct:Math.round(done/total*100)}}
+function lessonHTML(l,i){const done=doneLessons.includes(i);
+return `<div class="lesson"><button onclick="this.nextElementSibling.classList.toggle('on')"><span class="num">${i+1}</span><span><h3>${l[0]}</h3><small>${l[1]}</small></span>${done?'<span class="doneTag">✓ Done</span>':''}</button>
+<div class="lbody"><table><tr><th>French</th><th>Sounds like</th><th>English</th><th></th></tr>
+${l[2].map(p=>`<tr><td class="fr">${p[0]}</td><td class="pron">${p[1]}</td><td>${p[2]}</td><td><button class="say" onclick="speak('${esc(p[0])}')">🔊</button></td></tr>`).join('')}</table>
+<div class="note">💡 ${l[3]}</div><div class="note" style="border-color:var(--acc)">🎯 <b>Drill:</b> ${l[4]}</div>
+<button class="btn ${done?'alt':''}" onclick="toggleLesson(${i})">${done?'↩ Mark not done':'✓ Mark lesson done'}</button></div></div>`}
+function toggleLesson(i){doneLessons=doneLessons.includes(i)?doneLessons.filter(x=>x!==i):[...doneLessons,i];store.set('lessons',doneLessons);render()}
+function pathHTML(lv){return PATHS[lv].map((p,i)=>`<div class="lesson"><button onclick="this.nextElementSibling.classList.toggle('on')"><span class="num">${i+1}</span><span><h3>${p[0]}</h3><small>${lv} · Lesson ${i+1}</small></span></button><div class="lbody"><p class="lead" style="margin:12px 0">${p[1]}</p><div class="note">Study route: Alexa/Pierre lesson → Alice/Easy French listening on this topic → 5 chunks to flashcards → speak 2 min using it. Mark in 30-Day Plan when practised.</div></div></div>`).join('')}
+let curTab='Home',curLevel='A1',flashI=0,flashFlip=false,known=store.get('known',[]),quizScore=store.get('quiz',null),answered={};
+function render(){
+$('#tabs').innerHTML=TABS.map(t=>`<button class="tab ${t===curTab?'on':''}" onclick="curTab='${t}';render();window.scrollTo(0,0)">${t}</button>`).join('');
+const p=progress();let h='';
+if(curTab==='Home'){h=`<h2>Today — 45-minute system</h2><p class="lead">One structured lesson + slow listening + chunks + shadowing. Same system daily, level rises inside it.</p>
+<div class="grid">
+<div class="card"><div class="stat">${p.pct}%</div><p>Overall progress · ${p.done}/${p.total} done</p><div class="bar" style="margin-top:10px"><i style="width:${p.pct}%"></i></div></div>
+<div class="card"><span class="tag">10 MIN</span><h3>📘 Lesson</h3><p>Next A1 lesson below in Lessons tab. Say every phrase aloud with 🔊.</p></div>
+<div class="card"><span class="tag">15 MIN</span><h3>🎧 Listening 3-Pass</h3><p>Alice Ayel story: French subs → dual subs → no English.</p></div>
+<div class="card"><span class="tag">10 MIN</span><h3>🖥️ TV5Monde</h3><p>A1 exercises, or Lawless grammar for today's confusion.</p></div>
+<div class="card"><span class="tag">5 MIN</span><h3>🃏 Chunks</h3><p>Flashcards tab: English → say French aloud → flip.</p></div>
+<div class="card"><span class="tag">5 MIN</span><h3>🗣️ Shadowing</h3><p>Speak with the audio, same time, copy rhythm.</p></div></div>
+<h2 style="margin-top:26px">Your levels</h2><div class="grid">
+${[['A1','Survival','Greetings, intro, routine, café, travel. 12 full lessons inside.'],['A2','Daily Life','Past, future, comparisons, work basics.'],['B1','Independent','Opinions, imparfait, RFI news, DELF B1.'],['B2','Fluent','Argument, nuance, meetings, DELF B2.'],['C1','Advanced','Academic, idioms, debate, DALF C1.']].map(l=>`<div class="card"><div class="lvl ${l[0].toLowerCase()}">${l[0]}</div><h3>${l[1]}</h3><p>${l[2]}</p></div>`).join('')}</div>
+<div class="note" style="margin-top:18px">🎯 <b>Start now:</b> Lessons tab → Lesson 1 Greetings → Lesson 2 your intro. Say it 10 times aloud: <i>Bonjour ! Je m'appelle Zeeshan. Je suis ingénieur civil. J'habite à Hyderabad. Enchanté !</i> <button class="say" onclick="speak('Bonjour ! Je m\\'appelle Zeeshan. Je suis ingénieur civil. J\\'habite à Hyderabad. Enchanté !')">🔊 Listen</button></div>`}
+else if(curTab==='Lessons'){h=`<h2>Lessons — Zero to C1</h2><p class="lead">A1 has 12 full lessons with phrases, pronunciation and drills. A2–C1 are structured paths — open each lesson, follow its study route.</p>
+<div class="subtabs">${['A1','A2','B1','B2','C1'].map(l=>`<button class="subtab ${l===curLevel?'on':''}" onclick="curLevel='${l}';render()">${l}</button>`).join('')}</div>
+${curLevel==='A1'?A1.map(lessonHTML).join(''):pathHTML(curLevel)}`}
+else if(SKILLS[curTab]){const s=SKILLS[curTab];h=`<h2>${s[0]}</h2><p class="lead">${s[1]}</p><div class="grid">${s[2].map(c=>`<div class="card"><h3>${c[0]}</h3><p>${c[1]}</p></div>`).join('')}</div>
+${curTab==='Speaking'?`<div class="card" style="margin-top:16px"><h3>⏱️ 5-minute speaking timer</h3><div class="timer" id="tm">5:00</div><div class="row"><button class="btn" onclick="startTimer()">Start</button><button class="btn alt" onclick="stopTimer()">Reset</button></div><p style="text-align:center;margin-top:10px">Topic: my day → my work → my family → my city. No stopping.</p></div>`:''}
+${curTab==='Writing'?`<div class="card" style="margin-top:16px"><h3>✍️ Today's 5 sentences</h3><textarea id="wr" placeholder="Je me lève à six heures. Je vais au bureau...">${store.get('writing','')}</textarea><div class="row"><button class="btn" onclick="store.set('writing',document.getElementById('wr').value);this.textContent='✓ Saved'">Save</button><button class="btn alt" onclick="speak(document.getElementById('wr').value)">🔊 Read aloud</button></div></div>`:''}`}
+else if(curTab==='Flashcards'){const c=CHUNKS[flashI];h=`<h2>Flashcards — sentence chunks</h2><p class="lead">See English → say French aloud → tap to flip. ${known.length}/${CHUNKS.length} known.</p>
+<div class="flash"><div class="fcard" onclick="flashFlip=!flashFlip;render()"><div>${flashFlip?`<div class="big">${c[0]}</div><div class="small">${c[1]}</div>`:`<div class="big">${c[1]}</div><div class="small">Say it in French aloud, then tap</div>`}</div></div>
+<div class="row"><button class="btn alt" onclick="flashI=(flashI-1+${CHUNKS.length})%${CHUNKS.length};flashFlip=false;render()">← Prev</button>
+<button class="btn gold" onclick="speak('${esc(c[0])}')">🔊 Hear French</button>
+<button class="btn" onclick="flashI=(flashI+1)%${CHUNKS.length};flashFlip=false;render()">Next →</button></div>
+<div class="row"><button class="btn alt" onclick="flashI=Math.floor(Math.random()*${CHUNKS.length});flashFlip=false;render()">🔀 Shuffle</button>
+<button class="btn alt" onclick="toggleKnown(${flashI})">${known.includes(flashI)?'✓ Known':'Mark known'}</button></div>
+<p class="lead" style="text-align:center;margin-top:12px">Card ${flashI+1} / ${CHUNKS.length}</p></div>`}
+else if(curTab==='Quiz'){const answeredCount=Object.keys(answered).length,correct=Object.values(answered).filter(Boolean).length;
+h=`<h2>Quiz — A1 check</h2><p class="lead">20 questions. Tap an answer, learn from the why. ${quizScore!==null?`Best score: <b>${quizScore}/20</b>.`:''} ${answeredCount?`Now: ${correct}/${answeredCount} correct.`:''}</p>
+${QUIZ.map((q,qi)=>{const opts=[q[1],...q[2]].sort((a,b)=>(a.length*7+qi)%5-(b.length*7+qi)%5);return `<div class="q"><b>${qi+1}. ${q[0]}</b>${opts.map(o=>{let cls='';if(qi in answered){if(o===q[1])cls='right';else if(answered[qi+'_pick']===o)cls='wrong'}return `<button class="opt ${cls}" onclick="answer(${qi},'${esc(o)}')">${o}</button>`}).join('')}${qi in answered?`<p class="why">💡 ${q[3]}</p>`:''}</div>`}).join('')}
+<div class="row"><button class="btn alt" onclick="answered={};render()">↩ Restart quiz</button></div>`}
+else if(curTab==='30-Day Plan'){h=`<h2>30-Day Plan — A1 foundation</h2><p class="lead">45 min daily. Tick each day done. ${doneTasks.length}/30 complete.</p>
+<div class="bar" style="margin-bottom:16px"><i style="width:${doneTasks.length/30*100}%"></i></div>
+${PLAN30.map((t,i)=>`<label class="task"><input type="checkbox" ${doneTasks.includes(i)?'checked':''} onchange="toggleTask(${i})"><span><b>${t.split(' — ')[0]}</b><span>${t.split(' — ')[1]||''}</span></span></label>`).join('')}`}
+else if(curTab==='Resources'){h=`<h2>Resources — best of both worlds</h2><p class="lead">Free stack first. Skip paid Babbel/Busuu/italki for now — this stack is enough to B1.</p>
+<div class="grid">${RES.map(r=>`<div class="card res"><h3><a href="${r[2]}" target="_blank" rel="noopener">${r[0]} ↗</a></h3><p>${r[1]}</p></div>`).join('')}</div>`}
+else if(curTab==='Roadmap'){h=`<h2>Roadmap — Zero to C1</h2><p class="lead">Honest timeline at 45 min/day. Consistency beats intensity.</p>
+<div class="grid">
+${[['A1','Months 1–3','Survive: greet, introduce, routine, café, travel, present tense. Test: 3-min speaking, no reading.'],
+['A2','Months 3–6','Daily life: past + future, comparisons, work basics. Test: tell yesterday + tomorrow story.'],
+['B1','Months 6–12','Independent: opinions, imparfait, RFI news, DELF B1 ready.'],
+['B2','Year 2','Fluent: argue, nuance, meetings, native-speed listening, DELF B2.'],
+['C1','Year 2–3','Advanced: academic/technical, idioms, debate, DALF C1.']].map(l=>`<div class="card"><div class="lvl ${l[0].toLowerCase()}">${l[0]}</div><h3>${l[1]}</h3><p>${l[2]}</p></div>`).join('')}</div>
+<div class="note" style="margin-top:16px">⚠️ <b>Traps:</b> Duolingo alone (habit only) · English subtitles forever · grammar tables before speaking · paid courses before free stack is habit. <b>Rule:</b> phrases not words, speak daily, French subtitles.</div>`}
+$('#main').innerHTML=`<section class="panel on">${h}</section>`;
+}
+function toggleTask(i){doneTasks=doneTasks.includes(i)?doneTasks.filter(x=>x!==i):[...doneTasks,i];store.set('tasks',doneTasks);render()}
+function toggleKnown(i){known=known.includes(i)?known.filter(x=>x!==i):[...known,i];store.set('known',known);render()}
+function answer(qi,pick){if(qi in answered)return;answered[qi]=pick===QUIZ[qi][1];answered[qi+'_pick']=pick;
+if(Object.keys(answered).filter(k=>!k.includes('_')).length===QUIZ.length){const s=Object.values(answered).filter(v=>v===true).length;if(quizScore===null||s>quizScore){quizScore=s;store.set('quiz',s)}}render()}
+let timerInt=null;
+function startTimer(){stopTimer();let s=300;const el=document.getElementById('tm');timerInt=setInterval(()=>{s--;if(el)el.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s<=0)stopTimer()},1000)}
+function stopTimer(){clearInterval(timerInt);const el=document.getElementById('tm');if(el)el.textContent='5:00'}
+$$('.themes button').forEach(b=>b.onclick=()=>{document.body.className=b.dataset.theme;$$('.themes button').forEach(x=>x.classList.toggle('on',x===b));store.set('theme',b.dataset.theme)});
+const savedTheme=store.get('theme','');document.body.className=savedTheme;$$('.themes button').forEach(x=>x.classList.toggle('on',x.dataset.theme===savedTheme));
+render();
+</script>
+</body></html>
