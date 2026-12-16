@@ -85,6 +85,20 @@ textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:
 .convLine{display:flex;gap:10px;margin:10px 0;align-items:flex-start}.convLine .who{flex:0 0 92px;font-weight:900;color:var(--acc);font-size:13px;padding-top:3px}.convLine .bubble{flex:1;background:var(--chip);border-radius:14px;padding:10px 12px}.convLine.me .bubble{background:#fef3c7}.convLine.playing .bubble{outline:3px solid #fbbf24;background:#fef9c3}.convLine .en{color:var(--mut);font-size:13px;margin-top:3px}
 .examTable{width:100%;border-collapse:collapse}.examTable td,.examTable th{border:1px solid var(--line);padding:8px;text-align:left}.pass{color:var(--ok);font-weight:900}.fail{color:var(--acc2);font-weight:900}
 .scoreGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.scoreGrid label{font-weight:800;font-size:13px}.scoreGrid input,.scoreGrid select{width:100%;padding:10px;border:2px solid var(--line);border-radius:10px;font-size:16px;background:var(--card);color:var(--ink)}
+
+.nclcHero{background:linear-gradient(120deg,#7f1d1d,#b91c1c 45%,#1e3a8a);color:#fff;border-radius:22px;padding:22px;margin:18px 0;box-shadow:0 10px 28px rgba(127,29,29,.28)}
+.nclcHero h3{color:#fff;font-size:clamp(24px,4vw,34px);margin:0 0 8px;line-height:1.15}.nclcHero p{color:#fee2e2;line-height:1.6;margin:0;font-size:16px}
+.nclcGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}
+.nclcScore{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);border-radius:14px;padding:12px}.nclcScore b{font-size:22px;display:block}.nclcScore span{font-size:13px;color:#dbeafe;line-height:1.45;display:block}
+.nclcTabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.nclcTab{flex:1 1 150px;min-height:82px;line-height:1.35;border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:14px;font-weight:900;font-size:17px;cursor:pointer;text-align:left}.nclcTab small{display:block;color:var(--mut);font-weight:700;margin-top:4px;line-height:1.4}.nclcTab.on{border-color:var(--acc2);box-shadow:0 0 0 3px #fee2e2;background:#fff7f7}body.dark .nclcTab.on{background:#2a1a24;box-shadow:none}
+.cando{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:14px 0}
+.checkItem{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line);font-size:15px;line-height:1.5}.checkItem input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--ok)}
+.trap{background:#fff1f2;border:2px solid #fda4af;border-radius:16px;padding:16px}body.dark .trap{background:#33151d}.trap h3{color:#be123c}.trap p{color:var(--ink)}
+.chunkGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}
+.nclcChunk{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;transition:all .2s}.nclcChunk.playing{outline:4px solid #fbbf24;background:#fef9c3}body.dark .nclcChunk.playing{background:#3a2f10}
+.nclcChunk .full{font-size:19px;font-weight:900;line-height:1.4}.nclcChunk .fullEn{color:var(--mut);line-height:1.5;margin-top:8px}
+.breakdown{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.piece{background:var(--chip);border:1.5px solid var(--line);border-radius:12px;padding:7px 9px;font-size:14px;line-height:1.35}.piece b{color:var(--acc)}.piece span{color:var(--mut)}
+.eq{font-weight:900;color:var(--gold);align-self:center}
 </style></head><body>
 <header><div class="wrap hrow"><div>
 <span class="badge">ZERO → C1 · FREE STACK</span><h1>🇫🇷 French Journey</h1>
@@ -459,6 +473,121 @@ ${convDay<200?`<button class="btn" onclick="setConvDay(${convDay+1})">Day ${conv
 <div class="grid">${results.map(x=>`<div class="card"><span class="tag">DAY ${x.day} · ${x.level}</span><h3>${x.title}</h3><p>${x.topic} ${convDone.includes(x.day)?'· ✓ done':''}</p><div class="row" style="justify-content:flex-start"><button class="btn" onclick="setConvDay(${x.day});window.scrollTo(0,0)">Open</button></div></div>`).join('')||'<p>No match.</p>'}</div>
 <div class="note">Honest note: 50 real places/situations return 4 times, harder each time (A1→B2), details change. Recognising the skeleton is the point — repetition like a chorus, then new words on top.</div>`}
 
+
+// ===== NCLC 7 in All Four =====
+let nclcSkill=store.get('nclcSkill','L'),nclcChecks=store.get('nclcChecks',{});
+function setNclcSkill(k){nclcSkill=k;store.set('nclcSkill',k);render();const el=document.getElementById('nclc7');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+function toggleNclcCheck(id){nclcChecks[id]=!nclcChecks[id];store.set('nclcChecks',nclcChecks);render();const el=document.getElementById('nclc7');if(el)el.scrollIntoView({block:'start'})}
+function highlightNclc(i){document.querySelectorAll('.nclcChunk').forEach((el,j)=>el.classList.toggle('playing',j===i))}
+function playNclcMelody(){playLinesMelody(NCLC7[nclcSkill].chunks.map(c=>c[0]),highlightNclc)}
+function playOneChunkMelody(i){playLinesMelody([NCLC7[nclcSkill].chunks[i][0]],j=>highlightNclc(j<0?-1:i))}
+const NCLC7={
+L:{icon:'🎧',name:'Listening',plain:'You can follow normal-speed French on everyday and work topics, catch details, and understand what the speaker wants — even when you miss some words. You hear it ONCE, so you listen for meaning, not every word.',
+cando:['Understand announcements, voicemail, instructions and short interviews','Catch who, where, when, price, and what changes (time/place/plan)','Hear opinion words: je pense, malheureusement, en revanche','Follow a story: first, then, finally — and why it happened','Ignore unknown words and keep following the main idea','Answer from what you heard, not from what you guessed'],
+task:'TCF: 39 MCQ · 35 min · played once &nbsp;|&nbsp; TEF: 40 MCQ · 40 min',
+tcf:'458 / 699',tef:'434 / 699',
+trap:'Waiting to translate word-by-word. By the time you translate sentence 1, sentence 3 is gone. Train: listen once, write only numbers/names/key verbs, choose, move on.',
+chunks:[
+["Je vous appelle au sujet de votre rendez-vous de demain.",[["Je vous appelle","I'm calling you"],["au sujet de","about"],["votre rendez-vous","your appointment"],["de demain","tomorrow"]],"I'm calling you about your appointment tomorrow."],
+["Le train partira avec vingt minutes de retard.",[["Le train partira","The train will leave"],["avec vingt minutes","with twenty minutes"],["de retard","of delay"]],"The train will leave twenty minutes late."],
+["Veuillez présenter votre pièce d'identité à l'entrée.",[["Veuillez présenter","Please show"],["votre pièce d'identité","your ID card"],["à l'entrée","at the entrance"]],"Please show your ID at the entrance."],
+["En raison des travaux, la rue sera fermée jusqu'à vendredi.",[["En raison des travaux","Because of the works"],["la rue sera fermée","the street will be closed"],["jusqu'à vendredi","until Friday"]],"Because of the works, the street will be closed until Friday."],
+["Je préfère venir le matin, si c'est possible.",[["Je préfère venir","I prefer to come"],["le matin","in the morning"],["si c'est possible","if it's possible"]],"I prefer to come in the morning, if possible."],
+["N'oubliez pas d'apporter les documents demandés.",[["N'oubliez pas","Don't forget"],["d'apporter","to bring"],["les documents demandés","the requested documents"]],"Don't forget to bring the requested documents."],
+["Le prix comprend le petit-déjeuner et le stationnement.",[["Le prix comprend","The price includes"],["le petit-déjeuner","breakfast"],["et le stationnement","and parking"]],"The price includes breakfast and parking."],
+["Malheureusement, il ne reste plus de places pour samedi.",[["Malheureusement","Unfortunately"],["il ne reste plus de places","there are no places left"],["pour samedi","for Saturday"]],"Unfortunately, there are no places left for Saturday."],
+["Vous devez remplir ce formulaire avant la fin du mois.",[["Vous devez remplir","You must fill in"],["ce formulaire","this form"],["avant la fin du mois","before the end of the month"]],"You must fill in this form before the end of the month."],
+["Le chantier ouvrira plus tôt parce que le béton arrivera à sept heures.",[["Le chantier ouvrira plus tôt","The site will open earlier"],["parce que le béton arrivera","because the concrete will arrive"],["à sept heures","at seven o'clock"]],"The site will open earlier because the concrete will arrive at seven."],
+["Si vous avez des questions, adressez-vous à l'accueil.",[["Si vous avez des questions","If you have questions"],["adressez-vous","go / speak"],["à l'accueil","to reception"]],"If you have questions, go to reception."],
+["La réunion est reportée à la semaine prochaine.",[["La réunion","The meeting"],["est reportée","is postponed"],["à la semaine prochaine","to next week"]],"The meeting is postponed to next week."]]},
+R:{icon:'📖',name:'Reading',plain:'You can read notices, emails, articles and opinions and find the real message quickly. You understand facts AND attitude: is the writer happy, worried, against, in favour?',
+cando:['Scan a notice and find date, place, price, condition in seconds','Understand emails: request, complaint, invitation, refusal','Follow an article argument: main idea, examples, conclusion','Spot opinion and contrast: cependant, pourtant, en revanche','Understand « bien que », « malgré », « afin de » sentences','Reject wrong options that copy words but change meaning'],
+task:'TCF: 39 MCQ · 60 min &nbsp;|&nbsp; TEF: 40 MCQ · 60 min',
+tcf:'453 / 699',tef:'434 / 699',
+trap:'Choosing the option with the same words as the text. Exam writers copy words into WRONG options. The correct answer usually says the same idea in different words.',
+chunks:[
+["La bibliothèque fermera exceptionnellement vendredi à seize heures.",[["La bibliothèque fermera","The library will close"],["exceptionnellement","exceptionally / as an exception"],["vendredi à seize heures","Friday at 4 p.m."]],"The library will close exceptionally on Friday at 4 p.m."],
+["Bien que le parc soit apprécié, il manque d'ombre en été.",[["Bien que le parc soit apprécié","Although the park is appreciated"],["il manque d'ombre","it lacks shade"],["en été","in summer"]],"Although the park is appreciated, it lacks shade in summer."],
+["Les habitants se plaignent du bruit pendant la nuit.",[["Les habitants","The residents"],["se plaignent du bruit","complain about the noise"],["pendant la nuit","during the night"]],"Residents complain about noise during the night."],
+["Afin d'éviter les embouteillages, partez avant sept heures.",[["Afin d'éviter","In order to avoid"],["les embouteillages","traffic jams"],["partez avant sept heures","leave before seven"]],"To avoid traffic jams, leave before seven."],
+["Selon une étude récente, le télétravail réduit le stress.",[["Selon une étude récente","According to a recent study"],["le télétravail","working from home"],["réduit le stress","reduces stress"]],"According to a recent study, working from home reduces stress."],
+["En revanche, certains employés se sentent isolés.",[["En revanche","On the other hand"],["certains employés","some employees"],["se sentent isolés","feel isolated"]],"On the other hand, some employees feel isolated."],
+["Le candidat doit justifier d'une expérience de deux ans.",[["Le candidat doit","The candidate must"],["justifier d'une expérience","prove experience"],["de deux ans","of two years"]],"The candidate must prove two years of experience."],
+["Les retours restent possibles dans la boîte extérieure.",[["Les retours","Returns"],["restent possibles","remain possible"],["dans la boîte extérieure","in the outside box"]],"Returns remain possible in the outside box."],
+["Malgré la hausse des prix, la demande continue d'augmenter.",[["Malgré la hausse des prix","Despite the price increase"],["la demande","demand"],["continue d'augmenter","keeps increasing"]],"Despite rising prices, demand keeps increasing."],
+["Il est interdit de stationner devant l'entrée principale.",[["Il est interdit","It is forbidden"],["de stationner","to park"],["devant l'entrée principale","in front of the main entrance"]],"Parking in front of the main entrance is forbidden."],
+["L'auteur souligne l'importance de protéger les espaces verts.",[["L'auteur souligne","The author emphasises"],["l'importance de protéger","the importance of protecting"],["les espaces verts","green spaces"]],"The author emphasises the importance of protecting green spaces."],
+["Veuillez confirmer votre présence avant le quinze mai.",[["Veuillez confirmer","Please confirm"],["votre présence","your attendance"],["avant le quinze mai","before 15 May"]],"Please confirm your attendance before 15 May."]]},
+W:{icon:'✍️',name:'Writing',plain:'You can write clear, organised French: a message, a story, and an opinion with reasons. Not perfect grammar — clear structure, connectors, and enough words, inside the time.',
+cando:['Write a polite message: greeting, reason, request, closing','Tell a past story in order: d’abord, ensuite, soudain, enfin','Give opinion + 2 arguments + 1 example + conclusion','Use connectors: parce que, cependant, par exemple, en conclusion','Stay inside word count and finish in time','Check verbs, agreements and accents in last 3 minutes'],
+task:'TCF: 3 tasks · 60 min (60–120 / 120–150 / 120–180 words) &nbsp;|&nbsp; TEF: 2 tasks · 60 min (story 80+; opinion 200+)',
+tcf:'10 / 20',tef:'428 / 699',
+trap:'Writing beautiful first paragraph, then running out of time / words. Plan 3 minutes, write simple correct sentences, count words. Finished + organised beats fancy + unfinished.',
+chunks:[
+["À mon avis, cette mesure est nécessaire pour la ville.",[["À mon avis","In my opinion"],["cette mesure est nécessaire","this measure is necessary"],["pour la ville","for the city"]],"In my opinion, this measure is necessary for the city."],
+["D'abord, elle permet de réduire la pollution.",[["D'abord","First"],["elle permet de","it allows us to"],["réduire la pollution","reduce pollution"]],"First, it allows us to reduce pollution."],
+["Ensuite, les habitants peuvent se déplacer plus facilement.",[["Ensuite","Then / Next"],["les habitants peuvent","residents can"],["se déplacer plus facilement","get around more easily"]],"Next, residents can get around more easily."],
+["Par exemple, dans mon quartier, les bus sont plus rapides.",[["Par exemple","For example"],["dans mon quartier","in my neighbourhood"],["les bus sont plus rapides","buses are faster"]],"For example, in my neighbourhood, buses are faster."],
+["Cependant, il faut aussi penser aux personnes âgées.",[["Cependant","However"],["il faut aussi penser","we must also think"],["aux personnes âgées","about elderly people"]],"However, we must also think about elderly people."],
+["En conclusion, je suis favorable à ce projet.",[["En conclusion","In conclusion"],["je suis favorable","I am in favour"],["à ce projet","of this project"]],"In conclusion, I am in favour of this project."],
+["Je vous écris pour demander des informations sur le logement.",[["Je vous écris","I am writing to you"],["pour demander des informations","to ask for information"],["sur le logement","about the housing"]],"I am writing to ask for information about the housing."],
+["Pourriez-vous me confirmer le prix et la date de visite ?",[["Pourriez-vous me confirmer","Could you confirm for me"],["le prix","the price"],["et la date de visite","and the viewing date"]],"Could you confirm the price and the viewing date?"],
+["Soudain, nous avons entendu un bruit étrange dans la rue.",[["Soudain","Suddenly"],["nous avons entendu","we heard"],["un bruit étrange","a strange noise"],["dans la rue","in the street"]],"Suddenly, we heard a strange noise in the street."],
+["Finalement, tout s'est bien terminé et nous étions soulagés.",[["Finalement","Finally"],["tout s'est bien terminé","everything ended well"],["et nous étions soulagés","and we were relieved"]],"Finally, everything ended well and we were relieved."],
+["Je vous remercie de votre réponse rapide.",[["Je vous remercie","Thank you"],["de votre réponse","for your reply"],["rapide","quick"]],"Thank you for your quick reply."],
+["Dans l'attente de votre réponse, je vous prie d'agréer mes salutations.",[["Dans l'attente de votre réponse","While waiting for your reply"],["je vous prie d'agréer","please accept"],["mes salutations","my greetings / regards"]],"While waiting for your reply, please accept my regards."]]},
+S:{icon:'🗣️',name:'Speaking',plain:'You can talk for minutes, not seconds: present yourself, ask questions, explain a problem, give opinion, persuade, and recover when you forget a word — without switching to English.',
+cando:['Present yourself, work, family, plans for 2 minutes','Ask 8–10 polite questions to get information','Explain a problem and ask for a solution','Give opinion: reasons, example, opposite view, conclusion','Persuade and answer objections: price, time, difficulty','Paraphrase when a word is missing instead of stopping'],
+task:'TCF: 3 tasks · 12 min (interview, get information, viewpoint) &nbsp;|&nbsp; TEF: 2 tasks · 15 min (ask questions; persuade)',
+tcf:'10 / 20',tef:'456 / 699',
+trap:'Silence while searching for the perfect word. Examiner rewards flow. Say « comment dire… », describe the word, keep talking. Simple French spoken confidently beats perfect French in your head.',
+chunks:[
+["Je m'appelle Zeeshan et je travaille comme ingénieur civil.",[["Je m'appelle Zeeshan","My name is Zeeshan"],["et je travaille","and I work"],["comme ingénieur civil","as a civil engineer"]],"My name is Zeeshan and I work as a civil engineer."],
+["Je voudrais réserver une table pour demain soir.",[["Je voudrais","I would like"],["réserver une table","to book a table"],["pour demain soir","for tomorrow evening"]],"I would like to book a table for tomorrow evening."],
+["Pourriez-vous me donner plus de détails sur le prix ?",[["Pourriez-vous me donner","Could you give me"],["plus de détails","more details"],["sur le prix","about the price"]],"Could you give me more details about the price?"],
+["Je pense que c'est une bonne idée parce que c'est pratique.",[["Je pense que","I think that"],["c'est une bonne idée","it's a good idea"],["parce que c'est pratique","because it's practical"]],"I think it's a good idea because it's practical."],
+["Un exemple concret, c'est mon travail sur le chantier.",[["Un exemple concret","A concrete example"],["c'est mon travail","is my work"],["sur le chantier","on the construction site"]],"A concrete example is my work on the construction site."],
+["Je comprends ton inquiétude, mais tu peux commencer doucement.",[["Je comprends ton inquiétude","I understand your worry"],["mais tu peux","but you can"],["commencer doucement","start slowly"]],"I understand your worry, but you can start slowly."],
+["Si tu commences maintenant, tu verras des progrès rapidement.",[["Si tu commences maintenant","If you start now"],["tu verras des progrès","you will see progress"],["rapidement","quickly"]],"If you start now, you will see progress quickly."],
+["Excusez-moi, je cherche la gare la plus proche.",[["Excusez-moi","Excuse me"],["je cherche","I'm looking for"],["la gare la plus proche","the nearest station"]],"Excuse me, I'm looking for the nearest station."],
+["Le problème, c'est que l'appartement est trop bruyant la nuit.",[["Le problème, c'est que","The problem is that"],["l'appartement est trop bruyant","the apartment is too noisy"],["la nuit","at night"]],"The problem is that the apartment is too noisy at night."],
+["Est-ce qu'il serait possible de changer la date ?",[["Est-ce qu'il serait possible","Would it be possible"],["de changer","to change"],["la date","the date"]],"Would it be possible to change the date?"],
+["À l'avenir, j'aimerais vivre et travailler au Canada.",[["À l'avenir","In the future"],["j'aimerais vivre","I would like to live"],["et travailler au Canada","and work in Canada"]],"In the future, I would like to live and work in Canada."],
+["Comment dire… c'est l'outil qu'on utilise pour mesurer.",[["Comment dire…","How do you say…"],["c'est l'outil","it's the tool"],["qu'on utilise pour mesurer","that we use to measure"]],"How do you say… it's the tool we use to measure."]]} };
+function nclcHTML(){const d=NCLC7[nclcSkill];
+const doneTotal=['L','R','W','S'].reduce((a,k)=>a+NCLC7[k].cando.filter((_,i)=>nclcChecks[k+i]).length,0);
+return `<section id="nclc7">
+<div class="nclcHero"><span class="badge">⭐ THE TARGET · READ THIS FIRST</span>
+<h3>NCLC 7 in All Four — what you must become</h3>
+<p>50 points needs <b style="color:#fff">all four skills at NCLC 7+</b> — Listening, Reading, Writing, Speaking. Three strong + one weak = <b style="color:#fff">no French bonus</b>. NCLC 7 ≈ solid B2: clear, organised French on everyday + work topics, under time. Not perfection. Below: exactly what each skill looks like, your can-do checklist (${doneTotal}/24 ticked), target scores, the fail trap, and 12 exam chunks per skill broken into English pieces with melody.</p>
+<div class="nclcGrid">
+${['L','R','W','S'].map(k=>`<div class="nclcScore"><b>${NCLC7[k].icon} ${NCLC7[k].name}</b><span>TCF Canada <b style="font-size:15px;display:inline">${NCLC7[k].tcf}</b><br>TEF Canada <b style="font-size:15px;display:inline">${NCLC7[k].tef}</b></span></div>`).join('')}
+</div></div>
+<div class="nclcTabs">${['L','R','W','S'].map(k=>`<button class="nclcTab ${k===nclcSkill?'on':''}" onclick="setNclcSkill('${k}')">${NCLC7[k].icon} ${NCLC7[k].name}<small>TCF ${NCLC7[k].tcf} · TEF ${NCLC7[k].tef} · ${NCLC7[k].cando.filter((_,i)=>nclcChecks[k+i]).length}/6 can-do</small></button>`).join('')}</div>
+<div class="card"><span class="tag">${d.icon} ${d.name.toUpperCase()} · NCLC 7 PROFICIENCY</span>
+<h3 style="font-size:23px">What ${d.name} at NCLC 7 looks like</h3>
+<p style="font-size:16px;color:var(--ink)">${d.plain}</p>
+<p style="margin-top:10px"><b>Exam task:</b> ${d.task}<br><b>Target:</b> TCF Canada <b>${d.tcf}</b> · TEF Canada <b>${d.tef}</b></p></div>
+<div class="cando">
+<div class="card"><span class="tag">✅ CAN-DO CHECKLIST</span><h3>Tick only when true in a timed mock</h3>
+${d.cando.map((c,i)=>`<label class="checkItem"><input type="checkbox" ${nclcChecks[nclcSkill+i]?'checked':''} onchange="toggleNclcCheck('${nclcSkill}${i}')"><span>${c}</span></label>`).join('')}
+<p style="margin-top:10px"><b>${d.cando.filter((_,i)=>nclcChecks[nclcSkill+i]).length}/6</b> for ${d.name}. All 24 ticked + 2 mocks at target = book the test.</p></div>
+<div class="trap"><span class="tag">⚠️ COMMON FAIL TRAP</span><h3>How people miss NCLC 7 in ${d.name}</h3><p>${d.trap}</p>
+<p style="margin-top:10px"><b>Your fix this week:</b> one timed ${d.name.toLowerCase()} practice, review errors, chant the 12 chunks below with melody ×2, then say/write your own version.</p></div></div>
+<div class="row" style="justify-content:flex-start"><button class="melodyBig" onclick="playNclcMelody()">🎵 Play ${d.name} chunks with Melody</button>
+<button class="btn alt" onclick="stopChant();highlightNclc(-1)">⏹ Stop</button></div>
+<p class="lead" style="margin-top:12px"><b>Chunk bank — ${d.name} (12 exam chunks).</b> Read French piece = English piece, then full meaning. Listen, chant with melody, predict the next piece, use it in your own sentence. This is how the sentence enters your brain like a song line.</p>
+<div class="chunkGrid">
+${d.chunks.map((c,i)=>`<div class="nclcChunk"><span class="tag">CHUNK ${i+1}/12</span>
+<div class="full">${c[0]}</div>
+<div class="breakdown">${c[1].map((pc,j)=>`${j?'<span class="eq">+</span>':''}<span class="piece"><b>${pc[0]}</b><br><span>= ${pc[1]}</span></span>`).join('')}</div>
+<div class="fullEn">🇬🇧 <b>${c[2]}</b></div>
+<div class="row" style="justify-content:flex-start"><button class="btn gold" onclick="speakRate('${esc(c[0])}',.75)">🔊 Slow</button>
+<button class="btn" onclick="playOneChunkMelody(${i})">🎵 Melody</button></div></div>`).join('')}
+</div>
+<div class="note">🎯 <b>Daily NCLC 7 loop (60 min):</b> 15 min weakest skill timed · 15 min conversation of the day with melody · 15 min chunk bank above (chant ×4, predict pieces) · 15 min speaking/writing your own version. Weakest skill gets double time until all four pass together.</div>
+</section>`}
+
 // ===== Canada Exam =====
 let examTest=store.get('examTest','TCF'),examScores=store.get('examScores',{L:'',R:'',W:'',S:''}),examEnglish=store.get('examEnglish','5'),examAns={},mockLog=store.get('mockLog',[]),examTimerInt=null;
 const EXAM_TH={TCF:{L:458,R:453,W:10,S:10,max:'L/R /699 · W/S /20'},TEF:{L:434,R:434,W:428,S:456,max:'all /699 (tests after 10 Dec 2023)'}};
@@ -484,6 +613,7 @@ return `<h2>🇨🇦 Canada Exam — French for PR points</h2>
 <div class="card"><span class="tag">TARGET LEVEL</span><div class="stat">B2</div><p>NCLC 7 ≈ solid B2. Not perfection — clear, organised, everyday + work French under time pressure.</p></div>
 <div class="card"><span class="tag">TCF CANADA · NCLC 7</span><h3>L 458 · R 453 · W 10 · S 10</h3><p>Listening/Reading /699, Writing/Speaking /20. 39+39 MCQ, 3 writing tasks, 3 speaking tasks. 2 h 47.</p></div>
 <div class="card"><span class="tag">TEF CANADA · NCLC 7</span><h3>L 434 · R 434 · W 428 · S 456</h3><p>All /699, current scoring (tests after 10 Dec 2023 — old charts show different numbers, ignore them). 40+40 MCQ, 2 writing, 2 speaking. 2 h 55.</p></div></div>
+${nclcHTML()}
 <div class="card" style="margin-top:14px"><span class="tag">SCORE CALCULATOR</span><h3>Am I at 50 points?</h3>
 <div class="scoreGrid">
 <label>Test<select onchange="examTest=this.value;store.set('examTest',examTest);render()"><option ${examTest==='TCF'?'selected':''}>TCF</option><option ${examTest==='TEF'?'selected':''}>TEF</option></select></label>
