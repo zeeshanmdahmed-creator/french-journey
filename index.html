@@ -64,6 +64,12 @@ footer{color:var(--mut);text-align:center;padding:24px;font-size:13px}.timer{fon
 .wordCard .en{color:var(--mut);min-height:22px}.wordCard .row{justify-content:flex-start;margin-top:10px}
 .chunkStrip{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px}.chunk{min-width:215px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px}
 .chunk b{font-size:18px}.chunk p{color:var(--mut);font-size:13px;line-height:1.45;margin:5px 0}
+.patternGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.pattern{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.pattern.on{border-color:var(--acc);box-shadow:0 0 0 3px var(--chip)}.pattern b{font-size:20px}.pattern p{color:var(--mut);line-height:1.5;font-size:14px}
+.beats{font-size:20px;letter-spacing:3px;color:var(--acc2);font-weight:900}
+.cloze{font-size:clamp(22px,4vw,34px);font-weight:900;line-height:1.35;text-align:center;padding:22px}
+.cloze .hiddenPart{background:var(--ink);color:var(--ink);border-radius:8px;padding:0 12px;cursor:pointer}
 .search{width:100%;border:2px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:var(--card);color:var(--ink);margin:10px 0}
 textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:var(--card);color:var(--ink)}
 </style></head><body>
@@ -265,6 +271,63 @@ function pathHTML(lv){return PATHS[lv].map((p,i)=>`<div class="lesson"><button o
 let curTab='Home',curLevel='A1',flashI=0,flashFlip=false,known=store.get('known',[]),quizScore=store.get('quiz',null),answered={};
 let freqDay=store.get('freqDay',1),freqKnown=store.get('freqKnown',[]),freqQuery='',freqHide=false;
 const FREQ_CHUNKS=[["je veux","zhuh vuh","I want","Je veux apprendre le français."],["je dois","zhuh dwah","I have to","Je dois aller au bureau aujourd'hui."],["je peux","zhuh puh","I can","Je peux le faire."],["il faut","eel foh","must / it is necessary","Il faut commencer maintenant."],["c'est","say","it is / this is","C'est très important."],["ce n'est pas","suh nay pah","it is not","Ce n'est pas difficile."],["où est… ?","oo ay","where is…?","Où est mon téléphone ?"],["combien ça coûte ?","kom-bee-AN sah koot","how much does it cost?","Combien ça coûte, s'il vous plaît ?"],["je cherche","zhuh shairsh","I am looking for","Je cherche une maison."],["je travaille","zhuh trah-VY","I work","Je travaille à Hyderabad."],["aujourd'hui","oh-zhoor-DWEE","today","Aujourd'hui, je suis au bureau."],["demain","duh-MAN","tomorrow","Demain, je travaille aussi."],["maintenant","man-tuh-NAHN","now","Je commence maintenant."],["s'il vous plaît","seel voo PLEH","please (polite)","Un café, s'il vous plaît."],["merci beaucoup","mair-SEE boh-KOO","thank you very much","Merci beaucoup !"],["d'accord","da-KOR","okay / agreed","D'accord, on commence."]];
+const PATTERNS=[
+["je veux + verb","zhuh vuh","I want to…","Change only the last verb. Your brain learns one frame, many sentences.",[["Je veux apprendre.","I want to learn."],["Je veux travailler.","I want to work."],["Je veux manger.","I want to eat."],["Je veux partir.","I want to leave."]]],
+["je dois + verb","zhuh dwah","I have to…","Duty frame. Same rhythm every time.",[["Je dois travailler.","I have to work."],["Je dois partir.","I have to leave."],["Je dois apprendre.","I have to learn."],["Je dois dormir.","I have to sleep."]]],
+["je peux + verb","zhuh puh","I can…","Ability frame. Say it like a hook line.",[["Je peux le faire.","I can do it."],["Je peux apprendre.","I can learn."],["Je peux travailler.","I can work."],["Je peux aider.","I can help."]]],
+["il faut + verb","eel foh","must / need to…","No person needed. Very common in real French.",[["Il faut commencer.","We must start."],["Il faut travailler.","We must work."],["Il faut apprendre.","We must learn."],["Il faut partir.","We must leave."]]],
+["c'est + word","say","it is / this is…","Point and describe anything.",[["C'est facile.","It is easy."],["C'est important.","It is important."],["C'est beau.","It is beautiful."],["C'est vrai.","It is true."]]],
+["ce n'est pas + word","suh nay pah","it is not…","The negative twin of c'est. Learn as a pair.",[["Ce n'est pas difficile.","It is not difficult."],["Ce n'est pas vrai.","It is not true."],["Ce n'est pas loin.","It is not far."],["Ce n'est pas grave.","It is not serious."]]],
+["je vais + verb","zhuh veh","I am going to…","Future without future tense. Easy win.",[["Je vais travailler.","I am going to work."],["Je vais apprendre.","I am going to learn."],["Je vais manger.","I am going to eat."],["Je vais partir.","I am going to leave."]]],
+["j'ai besoin de + noun","zhay buh-ZWAN duh","I need…","One frame for every need.",[["J'ai besoin d'aide.","I need help."],["J'ai besoin de temps.","I need time."],["J'ai besoin d'argent.","I need money."],["J'ai besoin de repos.","I need rest."]]],
+["parce que + reason","pars-kuh","because…","Attach a reason to any sentence.",[["Parce que c'est important.","Because it is important."],["Parce que je travaille.","Because I work."],["Parce que j'apprends.","Because I am learning."],["Parce que c'est facile.","Because it is easy."]]],
+["où est + noun ?","oo ay","where is…?","Question frame. Swap the noun.",[["Où est mon téléphone ?","Where is my phone?"],["Où est la maison ?","Where is the house?"],["Où est le bureau ?","Where is the office?"],["Où est la gare ?","Where is the station?"]]],
+["je cherche + noun","zhuh shairsh","I am looking for…","Useful every day, shops to site.",[["Je cherche une maison.","I am looking for a house."],["Je cherche du travail.","I am looking for work."],["Je cherche un café.","I am looking for a café."],["Je cherche la gare.","I am looking for the station."]]],
+["aujourd'hui, je + verb","oh-zhoor-DWEE zhuh","today, I…","Start with today. Your real life becomes the lesson.",[["Aujourd'hui, je travaille.","Today, I work."],["Aujourd'hui, j'apprends.","Today, I learn."],["Aujourd'hui, je pars.","Today, I leave."],["Aujourd'hui, je commence.","Today, I start."]]]];
+let patternI=store.get('patternI',0),clozeI=0,clozeReveal=false,callReveal=false,songLoops=4,songPlaying=false,shadowInt=null;
+function setPattern(i){patternI=i;clozeI=0;clozeReveal=false;callReveal=false;store.set('patternI',i);render()}
+function chantPattern(){stopSpeak();songPlaying=true;const lines=PATTERNS[patternI][4].map(x=>x[0]);let round=0,idx=0;
+const next=()=>{if(!songPlaying)return;if(idx>=lines.length){idx=0;round++;if(round>=songLoops){songPlaying=false;return}}
+try{const u=new SpeechSynthesisUtterance(lines[idx]);u.lang='fr-FR';const v=frVoice();if(v)u.voice=v;u.rate=.78;u.onend=()=>{idx++;setTimeout(next,650)};u.onerror=()=>{idx++;setTimeout(next,650)};speechSynthesis.speak(u)}catch(e){songPlaying=false}};next()}
+function stopChant(){songPlaying=false;stopSpeak()}
+function startShadow(){stopShadow();let s=60;const el=document.getElementById('shadowTm');if(el)el.textContent='1:00';chantPattern();
+shadowInt=setInterval(()=>{s--;const e=document.getElementById('shadowTm');if(e)e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s<=0){stopShadow();stopChant()}},1000)}
+function stopShadow(){clearInterval(shadowInt)}
+function patternHTML(){const pat=PATTERNS[patternI];const line=pat[4][clozeI%pat[4].length];
+const words=line[0].replace(/[.!?]/g,'').split(' ');const cut=Math.max(1,Math.ceil(words.length/2));
+const first=words.slice(0,cut).join(' '),rest=words.slice(cut).join(' ');
+return `<h2 style="margin-top:28px">🎵 Pattern Engine + Song Mode</h2>
+<p class="lead">You memorise a full song in 3–4 listens and predict the next line — but studying does not stick. That is not a memory problem, cutie. <b>Songs give your brain melody + rhythm + rhyme + emotion + easy repetition.</b> Studying gives only words. So we learn French like a song: <b>one frame, four beats, repeat, predict, speak.</b> Easy words first. No hard grammar table.</p>
+<div class="grid">
+<div class="card"><h3>🧠 Why songs stick</h3><p>Rhythm cuts language into small chunks. Melody gives each chunk a place. Prediction makes your brain finish the line — and finishing is remembering.</p></div>
+<div class="card"><h3>🎯 The rule</h3><p>Do not memorise 20 lonely words. Put today's words inside <b>one frame</b> and chant it until your mouth knows it.</p></div>
+<div class="card"><h3>⏱️ Daily 6 minutes</h3><p>Pick 1 pattern → Chant ×4 → Predict next → Shadow 1 minute. Same pattern tomorrow morning, then a new one.</p></div></div>
+<h3 style="margin:20px 0 10px">1 · Pick today's frame</h3>
+<div class="patternGrid">${PATTERNS.map((x,i)=>`<button class="pattern ${i===patternI?'on':''}" onclick="setPattern(${i})"><b>${x[0]}</b><p><span class="pron">${x[1]}</span> · ${x[2]}</p><p>${x[3]}</p></button>`).join('')}</div>
+<div class="card" style="margin-top:16px"><span class="tag">SONG MODE · 4 BEATS</span>
+<h3>${pat[0]} <span class="pron" style="font-size:15px">${pat[1]}</span></h3>
+<p class="beats">● ○ ● ○ &nbsp;● ○ ● ○</p>
+${pat[4].map(x=>`<p style="font-size:18px;margin:8px 0"><b>${x[0]}</b> <span style="color:var(--mut)">— ${x[1]}</span> <button class="say" onclick="speakRate('${esc(x[0])}',.75)">🔊</button></p>`).join('')}
+<div class="row" style="justify-content:flex-start">
+<button class="btn" onclick="chantPattern()">▶ Chant ×${songLoops} (like a chorus)</button>
+<button class="btn alt" onclick="songLoops=songLoops===4?2:4;render()">Loops: ${songLoops}</button>
+<button class="btn alt" onclick="stopChant()">⏹ Stop</button></div>
+<p style="color:var(--mut);margin-top:10px">Listen 1st time. Hum/say quietly 2nd. Full voice 3rd and 4th — exactly how a song enters your head.</p></div>
+<div class="grid" style="margin-top:14px">
+<div class="card"><span class="tag">2 · PREDICT THE NEXT WORDS</span><h3>Finish the line before you tap</h3>
+<div class="cloze">${first} ${clozeReveal?`<span style="color:var(--acc2)">${rest}</span>`:`<span class="hiddenPart" onclick="clozeReveal=true;render()">${rest}</span>`}</div>
+<p style="text-align:center;color:var(--mut)">${clozeReveal?line[1]:'Say the missing part aloud first. Then tap the black bar.'}</p>
+<div class="row"><button class="btn gold" onclick="speakRate('${esc(line[0])}',.75)">🔊 Hear full line</button>
+<button class="btn alt" onclick="clozeI=(clozeI+1)%4;clozeReveal=false;render()">Next line →</button></div></div>
+<div class="card"><span class="tag">3 · CALL &amp; RESPONSE</span><h3>Listen → repeat → check</h3>
+<p style="font-size:20px"><b>${line[0]}</b></p>
+<p style="color:var(--mut)">${callReveal?line[1]:'Meaning hidden. Repeat the French aloud twice, guess the meaning, then check.'}</p>
+<div class="row" style="justify-content:flex-start"><button class="btn" onclick="speakRate('${esc(line[0])}',.7)">📣 Call (listen)</button>
+<button class="btn alt" onclick="callReveal=!callReveal;render()">${callReveal?'Hide meaning':'✓ Check meaning'}</button></div>
+<div class="timer" id="shadowTm" style="margin-top:16px">1:00</div>
+<div class="row"><button class="btn gold" onclick="startShadow()">🎤 Shadow 1 minute</button>
+<button class="btn alt" onclick="stopShadow();stopChant()">Stop</button></div>
+<p style="text-align:center;color:var(--mut)">Speak at the same time as the voice. Copy rhythm, not perfection.</p></div></div>`}
 function freqDayWords(d){return (window.FREQ||[]).slice((d-1)*20,d*20)}
 function freqDayKnown(d){return freqDayWords(d).filter(w=>freqKnown.includes(w[0])).length}
 function setFreqDay(d){freqDay=Math.min(100,Math.max(1,d));store.set('freqDay',freqDay);render()}
@@ -280,6 +343,7 @@ return `<h2>⚡ Frequency Maxing — 2,000 words, 100 days</h2>
 <div class="card"><span class="tag">INPUT</span><h3>2 · Listen 10 min</h3><p>One Alice Ayel beginner story, French subtitles. Tick today's words when you hear them.</p></div>
 <div class="card"><span class="tag">ACTIVATE</span><h3>3 · Speak 3 min</h3><p>Make 5 sentences about your real day using today's words. Bad French aloud beats perfect French silently.</p></div></div>
 <div class="note">🎯 <b>Milestones:</b> Day 5 = top 100 (~63% coverage) · Day 10 = top 200 (~70%) · Day 25 = 500 · Day 50 = 1,000 · Day 100 = 2,000 (~90%). Every 7th day, before new words, replay the previous 6 days with English hidden. After Day 100: repeat only unmarked/weak words until all 2,000 are known.</div>
+${patternHTML()}
 <h2 style="margin-top:24px">Day 1 chunks — say these today</h2><p class="lead">Raw top words like le/de/et are useless alone, so Day 1 also gives you 16 chunks you can actually say. Tap 🔊 for real French sound.</p>
 <div class="chunkStrip">${FREQ_CHUNKS.map(c=>`<div class="chunk"><b>${c[0]}</b> <button class="say" onclick="speakRate('${esc(c[0])}',.7)">🔊</button><p><span class="pron">${c[1]}</span> · ${c[2]}</p><p>${c[3]} <button class="say" onclick="speakRate('${esc(c[3])}',.8)">🔊 sentence</button></p></div>`).join('')}</div>
 <h2 style="margin-top:10px">Choose your day</h2>
