@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>French Journey — Zero to C1 | by Zeeshan Ahmed</title>
-<meta name="description" content="Learn French zero to C1: lessons, listening, speaking, reading, writing, flashcards, quiz, 30-day plan.">
+<meta name="description" content="Learn French zero to C1: lessons, listening, speaking, reading, writing, flashcards, Frequency Maxing 2000 words in 100 days with sound, quiz, 30-day plan.">
 <style>
 :root{--bg:#f5f1e8;--card:#fffdf7;--ink:#1d2433;--mut:#5c6577;--acc:#1d4ed8;--acc2:#dc2626;--gold:#d97706;--line:#e3dcc9;--chip:#eef2ff;--ok:#15803d}
 body.dark{--bg:#141824;--card:#1e2436;--ink:#f1f3f9;--mut:#a7b0c4;--line:#333c55;--chip:#26304d}
@@ -53,6 +53,18 @@ table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}td,th{bor
 .res a{color:var(--acc);font-weight:800;text-decoration:none}.res a:hover{text-decoration:underline}
 .tag{display:inline-block;background:var(--chip);color:var(--acc);font-weight:800;font-size:11px;border-radius:999px;padding:2px 9px;margin-bottom:7px}
 footer{color:var(--mut);text-align:center;padding:24px;font-size:13px}.timer{font-size:44px;font-weight:900;text-align:center}
+.freqGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin:12px 0}
+.freqDay{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 2px;font-weight:800;cursor:pointer}
+.freqDay.on{background:var(--acc);color:#fff;border-color:var(--acc)}.freqDay.done{background:#dcfce7;border-color:var(--ok);color:#14532d}
+.freqDay.part{background:#fef3c7;border-color:var(--gold)}
+.wordGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.wordCard{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px}
+.wordCard.known{border-color:var(--ok);background:#f0fdf4}body.dark .wordCard.known{background:#14301f}
+.wordCard .rank{color:var(--mut);font-size:12px;font-weight:800}.wordCard .w{font-size:26px;font-weight:900;margin:2px 0}
+.wordCard .en{color:var(--mut);min-height:22px}.wordCard .row{justify-content:flex-start;margin-top:10px}
+.chunkStrip{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px}.chunk{min-width:215px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px}
+.chunk b{font-size:18px}.chunk p{color:var(--mut);font-size:13px;line-height:1.45;margin:5px 0}
+.search{width:100%;border:2px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:var(--card);color:var(--ink);margin:10px 0}
 textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:var(--card);color:var(--ink)}
 </style></head><body>
 <header><div class="wrap hrow"><div>
@@ -63,11 +75,16 @@ textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:
 </div></header>
 <nav><div class="tabs" id="tabs"></div></nav>
 <main class="wrap" id="main"></main>
+<script src="frequency-data.js"></script>
 <footer>French Journey · by Zeeshan Ahmed · Progress saves on this device · Speak aloud every day.</footer>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem('fj2_'+k));return v??d}catch(e){return d}},set(k,v){localStorage.setItem('fj2_'+k,JSON.stringify(v))}};
-function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function speak(t){speakRate(t,.85)}
+function frVoice(){try{const vs=speechSynthesis.getVoices();return vs.find(v=>/^fr[-_]FR/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null}catch(e){return null}}
+function speakRate(t,rate){try{const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';const v=frVoice();if(v)u.voice=v;u.rate=rate||.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function playWords(words,rate){try{speechSynthesis.cancel();words.forEach(w=>{const u=new SpeechSynthesisUtterance(w);u.lang='fr-FR';const v=frVoice();if(v)u.voice=v;u.rate=rate;speechSynthesis.speak(u)})}catch(e){}}
+function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}}
 const esc=s=>s.replace(/'/g,"\\'");
 // [fr, sounds-like, english]
 const A1=[
@@ -234,7 +251,7 @@ const ROADMAP=[
 ["B2","Step 18 · DELF B2 Ready","Month 24","Essay 250 words, defended opinion speaking, argumentative listening/reading mocks.",[["Kwiziq B2","https://french.kwiziq.com/"],["TV5Monde B2","https://apprendre.tv5monde.com/fr"]]],
 ["C1","Step 19 · Academic + Technical","Year 3","Read engineering articles, write reports, precision vocabulary, idioms + register control.",[["Lawless C1","https://www.lawlessfrench.com/"],["RFI real news","https://www.rfi.fr/fr/"]]],
 ["C1","Step 20 · Debate + DALF C1","Year 3","Defend position 10 min, synthesis writing 300+ words, native podcasts 30 min daily French subs only.",[["HugoDécrypte",YT("HugoDecrypte")],["Arte documentaries",YT("Arte+documentaire+francais")]]]];
-const TABS=["Home","Lessons","Listening","Speaking","Reading","Writing","Flashcards","Quiz","30-Day Plan","Resources","Roadmap"];
+const TABS=["Home","Lessons","Listening","Speaking","Reading","Writing","Flashcards","Frequency","Quiz","30-Day Plan","Resources","Roadmap"];
 let doneLessons=store.get('lessons',[]),doneTasks=store.get('tasks',[]),doneSteps=store.get('steps',[]);
 function progress(){const total=A1.length+PLAN30.length,done=doneLessons.length+doneTasks.length;return{total,done,pct:Math.round(done/total*100)}}
 function lessonHTML(l,i){const done=doneLessons.includes(i);
@@ -246,6 +263,41 @@ ${l[2].map(p=>`<tr><td class="fr">${p[0]}</td><td class="pron">${p[1]}</td><td>$
 function toggleLesson(i){doneLessons=doneLessons.includes(i)?doneLessons.filter(x=>x!==i):[...doneLessons,i];store.set('lessons',doneLessons);render()}
 function pathHTML(lv){return PATHS[lv].map((p,i)=>`<div class="lesson"><button onclick="this.nextElementSibling.classList.toggle('on')"><span class="num">${i+1}</span><span><h3>${p[0]}</h3><small>${lv} · Lesson ${i+1}</small></span></button><div class="lbody"><p class="lead" style="margin:12px 0">${p[1]}</p><div class="note">Study route: Alexa/Pierre lesson → Alice/Easy French listening on this topic → 5 chunks to flashcards → speak 2 min using it. Mark in 30-Day Plan when practised.</div></div></div>`).join('')}
 let curTab='Home',curLevel='A1',flashI=0,flashFlip=false,known=store.get('known',[]),quizScore=store.get('quiz',null),answered={};
+let freqDay=store.get('freqDay',1),freqKnown=store.get('freqKnown',[]),freqQuery='',freqHide=false;
+const FREQ_CHUNKS=[["je veux","zhuh vuh","I want","Je veux apprendre le français."],["je dois","zhuh dwah","I have to","Je dois aller au bureau aujourd'hui."],["je peux","zhuh puh","I can","Je peux le faire."],["il faut","eel foh","must / it is necessary","Il faut commencer maintenant."],["c'est","say","it is / this is","C'est très important."],["ce n'est pas","suh nay pah","it is not","Ce n'est pas difficile."],["où est… ?","oo ay","where is…?","Où est mon téléphone ?"],["combien ça coûte ?","kom-bee-AN sah koot","how much does it cost?","Combien ça coûte, s'il vous plaît ?"],["je cherche","zhuh shairsh","I am looking for","Je cherche une maison."],["je travaille","zhuh trah-VY","I work","Je travaille à Hyderabad."],["aujourd'hui","oh-zhoor-DWEE","today","Aujourd'hui, je suis au bureau."],["demain","duh-MAN","tomorrow","Demain, je travaille aussi."],["maintenant","man-tuh-NAHN","now","Je commence maintenant."],["s'il vous plaît","seel voo PLEH","please (polite)","Un café, s'il vous plaît."],["merci beaucoup","mair-SEE boh-KOO","thank you very much","Merci beaucoup !"],["d'accord","da-KOR","okay / agreed","D'accord, on commence."]];
+function freqDayWords(d){return (window.FREQ||[]).slice((d-1)*20,d*20)}
+function freqDayKnown(d){return freqDayWords(d).filter(w=>freqKnown.includes(w[0])).length}
+function setFreqDay(d){freqDay=Math.min(100,Math.max(1,d));store.set('freqDay',freqDay);render()}
+function toggleFreqKnown(r){freqKnown=freqKnown.includes(r)?freqKnown.filter(x=>x!==r):[...freqKnown,r];store.set('freqKnown',freqKnown);render()}
+function wordCard(w){const k=freqKnown.includes(w[0]);return `<div class="wordCard ${k?'known':''}"><div class="rank">#${w[0]} · Day ${Math.ceil(w[0]/20)}</div><div class="w">${w[1]}</div><div class="pron">${w[3]}</div><div class="en">${freqHide?'••••••':w[2]}</div><div class="row"><button class="say" onclick="speakRate('${esc(w[1])}',.6)">🐢 Slow</button><button class="say" onclick="speakRate('${esc(w[1])}',.95)">🔊 Normal</button><button class="say" onclick="toggleFreqKnown(${w[0]})">${k?'✓ Known':'Mark known'}</button></div></div>`}
+function frequencyHTML(){const all=window.FREQ||[];const words=freqDayWords(freqDay);const dk=freqDayKnown(freqDay);
+const q=freqQuery.trim().toLowerCase();const results=q?all.filter(w=>(w[1]+' '+w[2]).toLowerCase().includes(q)).slice(0,60):[];
+return `<h2>⚡ Frequency Maxing — 2,000 words, 100 days</h2>
+<p class="lead"><b>20 most-common words a day.</b> The top 100 already cover about 63% of everyday French, top 200 about 70%, and all 2,000 about 90%. Not 2,000 days, cutie — <b>100 focused days</b>, then review cycles until they are automatic. Words alone are not fluency: every day you also listen and speak.</p>
+<div class="grid">
+<div class="card"><div class="stat">${freqKnown.length}/2000</div><p>Words marked known · ${Math.round(freqKnown.length/20)}%</p><div class="bar" style="margin-top:10px"><i style="width:${freqKnown.length/20}%"></i></div></div>
+<div class="card"><span class="tag">20-MIN DAILY LOOP</span><h3>1 · Words 7 min</h3><p>Play all slow, repeat aloud. Then normal speed. Cover English, recall meaning.</p></div>
+<div class="card"><span class="tag">INPUT</span><h3>2 · Listen 10 min</h3><p>One Alice Ayel beginner story, French subtitles. Tick today's words when you hear them.</p></div>
+<div class="card"><span class="tag">ACTIVATE</span><h3>3 · Speak 3 min</h3><p>Make 5 sentences about your real day using today's words. Bad French aloud beats perfect French silently.</p></div></div>
+<div class="note">🎯 <b>Milestones:</b> Day 5 = top 100 (~63% coverage) · Day 10 = top 200 (~70%) · Day 25 = 500 · Day 50 = 1,000 · Day 100 = 2,000 (~90%). Every 7th day, before new words, replay the previous 6 days with English hidden. After Day 100: repeat only unmarked/weak words until all 2,000 are known.</div>
+<h2 style="margin-top:24px">Day 1 chunks — say these today</h2><p class="lead">Raw top words like le/de/et are useless alone, so Day 1 also gives you 16 chunks you can actually say. Tap 🔊 for real French sound.</p>
+<div class="chunkStrip">${FREQ_CHUNKS.map(c=>`<div class="chunk"><b>${c[0]}</b> <button class="say" onclick="speakRate('${esc(c[0])}',.7)">🔊</button><p><span class="pron">${c[1]}</span> · ${c[2]}</p><p>${c[3]} <button class="say" onclick="speakRate('${esc(c[3])}',.8)">🔊 sentence</button></p></div>`).join('')}</div>
+<h2 style="margin-top:10px">Choose your day</h2>
+<input class="search" id="freqSearch" placeholder="🔎 Search any of the 2,000 words — French or English…" value="${freqQuery.replace(/"/g,'&quot;')}" oninput="freqQuery=this.value;render();const el=document.getElementById('freqSearch');el.focus();el.setSelectionRange(el.value.length,el.value.length)">
+${q?`<p class="lead">${results.length} result${results.length===1?'':'s'}${results.length===60?' (first 60)':''} for “${freqQuery}”</p><div class="wordGrid">${results.map(wordCard).join('')||'<p>No match. Try without accents.</p>'}</div>`:''}
+<div class="freqGrid">${Array.from({length:100},(_,i)=>i+1).map(d=>{const k=freqDayKnown(d);return `<button class="freqDay ${d===freqDay?'on':k===20?'done':k>0?'part':''}" title="Day ${d}: ${k}/20 known" onclick="setFreqDay(${d})">${d}</button>`}).join('')}</div>
+<div class="card"><h3>Day ${freqDay} · words ${(freqDay-1)*20+1}–${freqDay*20} · ${dk}/20 known</h3>
+<div class="bar" style="margin:10px 0"><i style="width:${dk*5}%"></i></div>
+<div class="row" style="justify-content:flex-start">
+<button class="btn" onclick="playWords(freqDayWords(${freqDay}).map(w=>w[1]),.6)">▶ Play all slow</button>
+<button class="btn gold" onclick="playWords(freqDayWords(${freqDay}).map(w=>w[1]),.95)">▶ Play all normal</button>
+<button class="btn alt" onclick="stopSpeak()">⏹ Stop</button>
+<button class="btn alt" onclick="freqHide=!freqHide;render()">${freqHide?'👁 Show English':'🙈 Hide English (test me)'}</button>
+${freqDay>1?`<button class="btn alt" onclick="setFreqDay(${freqDay-1})">← Day ${freqDay-1}</button>`:''}
+${freqDay<100?`<button class="btn alt" onclick="setFreqDay(${freqDay+1})">Day ${freqDay+1} →</button>`:''}
+</div><p style="margin-top:10px;color:var(--mut)">Sound uses your device's French voice (fr-FR) — slow first, then normal. If sound is silent, tap a 🔊 once more after interacting with the page.</p></div>
+<div class="wordGrid" style="margin-top:14px">${words.map(wordCard).join('')}</div>
+<div class="note">📚 Word order, meanings and sounds-like spellings adapted from the ranked list at <a href="https://www.lernlangapp.com/2000-most-common-french-words" target="_blank" rel="noopener">Lernlang — 2,000 most common French words</a>. Coverage figures are approximate and vary by corpus. Grammar note: learn each word inside a sentence you say aloud — that is the professional version of frequency maxing.</div>`}
 function render(){
 $('#tabs').innerHTML=TABS.map(t=>`<button class="tab ${t===curTab?'on':''}" onclick="curTab='${t}';render();window.scrollTo(0,0)">${t}</button>`).join('');
 const p=progress();let h='';
@@ -255,6 +307,7 @@ if(curTab==='Home'){h=`<h2>Today — 45-minute system</h2><p class="lead">One st
 <div class="card"><span class="tag">10 MIN</span><h3>📘 Lesson</h3><p>Next A1 lesson below in Lessons tab. Say every phrase aloud with 🔊.</p></div>
 <div class="card"><span class="tag">15 MIN</span><h3>🎧 Listening 3-Pass</h3><p>Alice Ayel story: French subs → dual subs → no English.</p></div>
 <div class="card"><span class="tag">10 MIN</span><h3>🖥️ TV5Monde</h3><p>A1 exercises, or Lawless grammar for today's confusion.</p></div>
+<div class="card"><span class="tag">⚡ NEW</span><h3>Frequency Maxing</h3><p>2,000 most-common words · 20/day · 100 days · sound on every word. Open the Frequency tab.</p></div>
 <div class="card"><span class="tag">5 MIN</span><h3>🃏 Chunks</h3><p>Flashcards tab: English → say French aloud → flip.</p></div>
 <div class="card"><span class="tag">5 MIN</span><h3>🗣️ Shadowing</h3><p>Speak with the audio, same time, copy rhythm.</p></div></div>
 <h2 style="margin-top:26px">Your levels</h2><div class="grid">
@@ -274,6 +327,7 @@ else if(curTab==='Flashcards'){const c=CHUNKS[flashI];h=`<h2>Flashcards — sent
 <div class="row"><button class="btn alt" onclick="flashI=Math.floor(Math.random()*${CHUNKS.length});flashFlip=false;render()">🔀 Shuffle</button>
 <button class="btn alt" onclick="toggleKnown(${flashI})">${known.includes(flashI)?'✓ Known':'Mark known'}</button></div>
 <p class="lead" style="text-align:center;margin-top:12px">Card ${flashI+1} / ${CHUNKS.length}</p></div>`}
+else if(curTab==='Frequency'){h=frequencyHTML()}
 else if(curTab==='Quiz'){const answeredCount=Object.keys(answered).length,correct=Object.values(answered).filter(Boolean).length;
 h=`<h2>Quiz — A1 check</h2><p class="lead">20 questions. Tap an answer, learn from the why. ${quizScore!==null?`Best score: <b>${quizScore}/20</b>.`:''} ${answeredCount?`Now: ${correct}/${answeredCount} correct.`:''}</p>
 ${QUIZ.map((q,qi)=>{const opts=[q[1],...q[2]].sort((a,b)=>(a.length*7+qi)%5-(b.length*7+qi)%5);return `<div class="q"><b>${qi+1}. ${q[0]}</b>${opts.map(o=>{let cls='';if(qi in answered){if(o===q[1])cls='right';else if(answered[qi+'_pick']===o)cls='wrong'}return `<button class="opt ${cls}" onclick="answer(${qi},'${esc(o)}')">${o}</button>`}).join('')}${qi in answered?`<p class="why">💡 ${q[3]}</p>`:''}</div>`}).join('')}
