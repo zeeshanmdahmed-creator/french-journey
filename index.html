@@ -81,6 +81,10 @@ textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:
 .beatDots{display:flex;gap:10px;align-items:center;margin-top:16px}.beatDot{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.3);border:2px solid rgba(255,255,255,.7);transition:all .12s}
 .beatDot.on{background:#fbbf24;transform:scale(1.45);box-shadow:0 0 18px #fbbf24}.beatLabel{font-weight:900;color:#fef3c7}
 .songLine{border-radius:10px;padding:6px 10px;transition:background .2s}.songLine.playing{background:#fef3c7;outline:2px solid var(--gold)}body.dark .songLine.playing{background:#3a2f10}
+
+.convLine{display:flex;gap:10px;margin:10px 0;align-items:flex-start}.convLine .who{flex:0 0 92px;font-weight:900;color:var(--acc);font-size:13px;padding-top:3px}.convLine .bubble{flex:1;background:var(--chip);border-radius:14px;padding:10px 12px}.convLine.me .bubble{background:#fef3c7}.convLine.playing .bubble{outline:3px solid #fbbf24;background:#fef9c3}.convLine .en{color:var(--mut);font-size:13px;margin-top:3px}
+.examTable{width:100%;border-collapse:collapse}.examTable td,.examTable th{border:1px solid var(--line);padding:8px;text-align:left}.pass{color:var(--ok);font-weight:900}.fail{color:var(--acc2);font-weight:900}
+.scoreGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.scoreGrid label{font-weight:800;font-size:13px}.scoreGrid input,.scoreGrid select{width:100%;padding:10px;border:2px solid var(--line);border-radius:10px;font-size:16px;background:var(--card);color:var(--ink)}
 </style></head><body>
 <header><div class="wrap hrow"><div>
 <span class="badge">ZERO → C1 · FREE STACK</span><h1>🇫🇷 French Journey</h1>
@@ -91,6 +95,7 @@ textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:
 <nav><div class="tabs" id="tabs"></div></nav>
 <main class="wrap" id="main"></main>
 <script src="frequency-data.js"></script>
+<script src="conversations-data.js"></script>
 <footer>French Journey · by Zeeshan Ahmed · Progress saves on this device · Speak aloud every day.</footer>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -266,7 +271,7 @@ const ROADMAP=[
 ["B2","Step 18 · DELF B2 Ready","Month 24","Essay 250 words, defended opinion speaking, argumentative listening/reading mocks.",[["Kwiziq B2","https://french.kwiziq.com/"],["TV5Monde B2","https://apprendre.tv5monde.com/fr"]]],
 ["C1","Step 19 · Academic + Technical","Year 3","Read engineering articles, write reports, precision vocabulary, idioms + register control.",[["Lawless C1","https://www.lawlessfrench.com/"],["RFI real news","https://www.rfi.fr/fr/"]]],
 ["C1","Step 20 · Debate + DALF C1","Year 3","Defend position 10 min, synthesis writing 300+ words, native podcasts 30 min daily French subs only.",[["HugoDécrypte",YT("HugoDecrypte")],["Arte documentaries",YT("Arte+documentaire+francais")]]]];
-const TABS=["Home","Lessons","Listening","Speaking","Reading","Writing","Flashcards","Frequency","Quiz","30-Day Plan","Resources","Roadmap"];
+const TABS=["Home","Lessons","Listening","Speaking","Reading","Writing","Flashcards","Frequency","Conversations","Canada Exam","Quiz","30-Day Plan","Resources","Roadmap"];
 let doneLessons=store.get('lessons',[]),doneTasks=store.get('tasks',[]),doneSteps=store.get('steps',[]);
 function progress(){const total=A1.length+PLAN30.length,done=doneLessons.length+doneTasks.length;return{total,done,pct:Math.round(done/total*100)}}
 function lessonHTML(l,i){const done=doneLessons.includes(i);
@@ -277,7 +282,7 @@ ${l[2].map(p=>`<tr><td class="fr">${p[0]}</td><td class="pron">${p[1]}</td><td>$
 <button class="btn ${done?'alt':''}" onclick="toggleLesson(${i})">${done?'↩ Mark not done':'✓ Mark lesson done'}</button></div></div>`}
 function toggleLesson(i){doneLessons=doneLessons.includes(i)?doneLessons.filter(x=>x!==i):[...doneLessons,i];store.set('lessons',doneLessons);render()}
 function pathHTML(lv){return PATHS[lv].map((p,i)=>`<div class="lesson"><button onclick="this.nextElementSibling.classList.toggle('on')"><span class="num">${i+1}</span><span><h3>${p[0]}</h3><small>${lv} · Lesson ${i+1}</small></span></button><div class="lbody"><p class="lead" style="margin:12px 0">${p[1]}</p><div class="note">Study route: Alexa/Pierre lesson → Alice/Easy French listening on this topic → 5 chunks to flashcards → speak 2 min using it. Mark in 30-Day Plan when practised.</div></div></div>`).join('')}
-let curTab=(location.hash==='#frequency'?'Frequency':'Home'),curLevel='A1',flashI=0,flashFlip=false,known=store.get('known',[]),quizScore=store.get('quiz',null),answered={};
+let curTab=(location.hash==='#frequency'?'Frequency':location.hash==='#conversations'?'Conversations':location.hash==='#canada-exam'?'Canada Exam':'Home'),curLevel='A1',flashI=0,flashFlip=false,known=store.get('known',[]),quizScore=store.get('quiz',null),answered={};
 let freqDay=store.get('freqDay',1),freqKnown=store.get('freqKnown',[]),freqQuery='',freqHide=false;
 const FREQ_CHUNKS=[["je veux","zhuh vuh","I want","Je veux apprendre le français."],["je dois","zhuh dwah","I have to","Je dois aller au bureau aujourd'hui."],["je peux","zhuh puh","I can","Je peux le faire."],["il faut","eel foh","must / it is necessary","Il faut commencer maintenant."],["c'est","say","it is / this is","C'est très important."],["ce n'est pas","suh nay pah","it is not","Ce n'est pas difficile."],["où est… ?","oo ay","where is…?","Où est mon téléphone ?"],["combien ça coûte ?","kom-bee-AN sah koot","how much does it cost?","Combien ça coûte, s'il vous plaît ?"],["je cherche","zhuh shairsh","I am looking for","Je cherche une maison."],["je travaille","zhuh trah-VY","I work","Je travaille à Hyderabad."],["aujourd'hui","oh-zhoor-DWEE","today","Aujourd'hui, je suis au bureau."],["demain","duh-MAN","tomorrow","Demain, je travaille aussi."],["maintenant","man-tuh-NAHN","now","Je commence maintenant."],["s'il vous plaît","seel voo PLEH","please (polite)","Un café, s'il vous plaît."],["merci beaucoup","mair-SEE boh-KOO","thank you very much","Merci beaucoup !"],["d'accord","da-KOR","okay / agreed","D'accord, on commence."]];
 const PATTERNS=[
@@ -406,6 +411,119 @@ ${freqDay<100?`<button class="btn alt" onclick="setFreqDay(${freqDay+1})">Day ${
 </div><p style="margin-top:10px;color:var(--mut)">Sound uses your device's French voice (fr-FR) — slow first, then normal. If sound is silent, tap a 🔊 once more after interacting with the page.</p></div>
 <div class="wordGrid" style="margin-top:14px">${words.map(wordCard).join('')}</div>
 <div class="note">📚 Word order, meanings and sounds-like spellings adapted from the ranked list at <a href="https://www.lernlangapp.com/2000-most-common-french-words" target="_blank" rel="noopener">Lernlang — 2,000 most common French words</a>. Coverage figures are approximate and vary by corpus. Grammar note: learn each word inside a sentence you say aloud — that is the professional version of frequency maxing.</div>`}
+
+// ===== Conversations (200 days) + Canada Exam =====
+let convDay=store.get('convDay',1),convDone=store.get('convDone',[]),convQuery='',convTopic='All',convHide=false,convPredict=0,convReveal=false;
+function conv(){return (window.CONVERSATIONS||[])[convDay-1]}
+function setConvDay(d){convDay=Math.min(200,Math.max(1,d));convPredict=0;convReveal=false;store.set('convDay',convDay);render()}
+function toggleConvDone(d){convDone=convDone.includes(d)?convDone.filter(x=>x!==d):[...convDone,d];store.set('convDone',convDone);render()}
+function speakConvLine(i){const c=conv();if(c)speakRate(c.lines[i][1],.8)}
+function highlightConv(i){document.querySelectorAll('.convLine').forEach((el,j)=>el.classList.toggle('playing',j===i))}
+function playLinesMelody(lines,hl){stopChant();if(!melodyOn||!ensureAudio()){songPlaying=true;let idx=0;const next=()=>{if(!songPlaying)return;if(idx>=lines.length){songPlaying=false;hl(-1);return}hl(idx);try{const u=new SpeechSynthesisUtterance(lines[idx]);u.lang='fr-FR';const v=frVoice();if(v)u.voice=v;u.rate=.8;u.onend=()=>{idx++;setTimeout(next,500)};u.onerror=()=>{idx++;setTimeout(next,500)};speechSynthesis.speak(u)}catch(e){songPlaying=false}};next();return}
+songPlaying=true;const spb=60/melodyTempo,stepDur=spb/2,totalBars=1+lines.length,totalSteps=totalBars*8;
+melodyGain.gain.cancelScheduledValues(audioCtx.currentTime);melodyGain.gain.setTargetAtTime(melodyVol/100*.55,audioCtx.currentTime,.02);
+melodyState={start:audioCtx.currentTime+.15,spb,nextStep:0,totalSteps};
+lines.forEach((line,i)=>{const bar=1+i;const delay=(melodyState.start+bar*4*spb-audioCtx.currentTime)*1000;speakLineAt(line,delay,Math.min(.95,Math.max(.62,melodyTempo/108)));const hid=setTimeout(()=>{if(songPlaying)hl(i)},Math.max(0,delay));melodyTimeouts.push(hid)});
+const tick=()=>{if(!melodyState)return;while(melodyState.nextStep<totalSteps&&melodyState.start+melodyState.nextStep*stepDur<audioCtx.currentTime+.18){scheduleStep(melodyState.nextStep,melodyState.start+melodyState.nextStep*stepDur,spb);melodyState.nextStep++}
+if(melodyState.nextStep>=totalSteps&&audioCtx.currentTime>melodyState.start+totalSteps*stepDur){stopChant();hl(-1)}};
+tick();melodyTimer=setInterval(tick,30);beatTimer=setInterval(updateBeats,50)}
+function playConversation(){const c=conv();if(c)playLinesMelody(c.lines.map(l=>l[1]),highlightConv)}
+function conversationsHTML(){const all=window.CONVERSATIONS||[];const c=conv();if(!c)return '<h2>Conversations loading…</h2>';
+const topics=['All',...new Set(all.map(x=>x.topic))];
+const q=convQuery.trim().toLowerCase();
+const results=all.filter(x=>(convTopic==='All'||x.topic===convTopic)&&(!q||(x.title+' '+x.topic+' '+x.lines.map(l=>l[1]+' '+l[2]).join(' ')).toLowerCase().includes(q))).slice(0,40);
+const pred=c.lines[convPredict%c.lines.length];const pw=pred[1].replace(/[.!?…]/g,'').split(' ');const cut=Math.max(1,Math.ceil(pw.length/2));
+return `<h2>💬 Real-Life Conversations — 200 days</h2>
+<p class="lead">One real conversation a day: groceries, clients, colleagues, site, doctor, bank, travel… <b>${convDone.length}/200 done.</b> Days 1–50 A1 · 51–100 A2 · 101–150 B1 · 151–200 B2. Same places return harder — like real life, and like a song chorus.</p>
+<div class="bar" style="margin-bottom:14px"><i style="width:${convDone.length/2}%"></i></div>
+<div class="row" style="justify-content:flex-start"><button class="melodyBig" onclick="playConversation()">🎵 Play conversation with melody</button>
+<button class="btn alt" onclick="stopChant();highlightConv(-1)">⏹ Stop</button>
+<button class="btn alt" onclick="convHide=!convHide;render()">${convHide?'👁 Show English':'🙈 Hide English'}</button>
+<button class="btn ${convDone.includes(convDay)?'alt':''}" onclick="toggleConvDone(${convDay})">${convDone.includes(convDay)?'✓ Done':'Mark day done'}</button></div>
+<div class="card" style="margin-top:14px"><span class="tag">DAY ${c.day} · ${c.level} · ${c.topic.toUpperCase()}</span>
+<h3 style="font-size:22px">${c.title}</h3><p>🎯 ${c.goal}</p>
+<div style="margin-top:8px">${c.lines.map((l,i)=>`<div class="convLine ${/vous|toi/i.test(l[0])?'me':''}"><div class="who">${l[0]}</div><div class="bubble"><b>${l[1]}</b> <button class="say" onclick="speakConvLine(${i})">🔊</button>${convHide?'':`<div class="en">${l[2]}</div>`}</div></div>`).join('')}</div>
+<div class="row" style="justify-content:flex-start">${convDay>1?`<button class="btn alt" onclick="setConvDay(${convDay-1})">← Day ${convDay-1}</button>`:''}
+${convDay<200?`<button class="btn" onclick="setConvDay(${convDay+1})">Day ${convDay+1} →</button>`:''}</div></div>
+<div class="grid" style="margin-top:14px">
+<div class="card"><span class="tag">KEY CHUNKS</span><h3>Steal these lines</h3>${c.chunks.map(ch=>`<p style="margin:8px 0"><b>${ch[0]}</b> <button class="say" onclick="speakRate('${esc(ch[0])}',.75)">🔊</button><br><span style="color:var(--mut)">${ch[1]}</span></p>`).join('')}</div>
+<div class="card"><span class="tag">PREDICT NEXT</span><h3>Finish the line</h3>
+<div class="cloze">${pw.slice(0,cut).join(' ')} ${convReveal?`<span style="color:var(--acc2)">${pw.slice(cut).join(' ')}</span>`:`<span class="hiddenPart" onclick="convReveal=true;render()">${pw.slice(cut).join(' ')}</span>`}</div>
+<p style="color:var(--mut)">${convReveal?pred[2]:'Say the missing part aloud, then tap the black bar.'}</p>
+<div class="row" style="justify-content:flex-start"><button class="btn gold" onclick="speakConvLine(${convPredict%c.lines.length})">🔊 Hear line</button>
+<button class="btn alt" onclick="convPredict=(convPredict+1)%${c.lines.length};convReveal=false;render()">Next line →</button></div>
+<p style="margin-top:10px"><b>Daily loop (15 min):</b> melody play ×2 → hide English, shadow → predict lines → say your version aloud 1 minute.</p></div></div>
+<h3 style="margin:20px 0 10px">Find a conversation</h3>
+<input class="search" id="convSearch" placeholder="🔎 Search topic, place, French or English…" value="${convQuery.replace(/"/g,'&quot;')}" oninput="convQuery=this.value;render();const el=document.getElementById('convSearch');el.focus();el.setSelectionRange(el.value.length,el.value.length)">
+<div class="subtabs">${topics.map(t=>`<button class="subtab ${t===convTopic?'on':''}" onclick="convTopic='${esc(t)}';render()">${t}</button>`).join('')}</div>
+<div class="grid">${results.map(x=>`<div class="card"><span class="tag">DAY ${x.day} · ${x.level}</span><h3>${x.title}</h3><p>${x.topic} ${convDone.includes(x.day)?'· ✓ done':''}</p><div class="row" style="justify-content:flex-start"><button class="btn" onclick="setConvDay(${x.day});window.scrollTo(0,0)">Open</button></div></div>`).join('')||'<p>No match.</p>'}</div>
+<div class="note">Honest note: 50 real places/situations return 4 times, harder each time (A1→B2), details change. Recognising the skeleton is the point — repetition like a chorus, then new words on top.</div>`}
+
+// ===== Canada Exam =====
+let examTest=store.get('examTest','TCF'),examScores=store.get('examScores',{L:'',R:'',W:'',S:''}),examEnglish=store.get('examEnglish','5'),examAns={},mockLog=store.get('mockLog',[]),examTimerInt=null;
+const EXAM_TH={TCF:{L:458,R:453,W:10,S:10,max:'L/R /699 · W/S /20'},TEF:{L:434,R:434,W:428,S:456,max:'all /699 (tests after 10 Dec 2023)'}};
+function setExamScore(k,v){examScores[k]=v;store.set('examScores',examScores);render();const el=document.getElementById('ex_'+k);if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
+function examResult(){const th=EXAM_TH[examTest];const keys=['L','R','W','S'];const filled=keys.every(k=>examScores[k]!==''&&!isNaN(+examScores[k]));
+if(!filled)return null;const pass={};keys.forEach(k=>pass[k]=+examScores[k]>=th[k]);const all=keys.every(k=>pass[k]);
+const pts=!all?0:(+examEnglish>=5?50:25);return{pass,all,pts,weak:keys.filter(k=>!pass[k])}}
+function addMock(){const r=examResult();if(!r){alert('Enter all 4 scores first');return}
+mockLog=[{d:new Date().toISOString().slice(0,10),t:examTest,s:{...examScores},pts:r.pts},...mockLog].slice(0,30);store.set('mockLog',mockLog);render()}
+function startExamTimer(min,id){clearInterval(examTimerInt);let s=min*60;const el=document.getElementById(id);
+examTimerInt=setInterval(()=>{s--;const e=document.getElementById(id);if(e)e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s<=0)clearInterval(examTimerInt)},1000);if(el)el.textContent=min+':00'}
+const EXAM_PRACTICE=[
+['Listening','🔊 Play once, then answer: Why is the man calling?','Bonjour, je vous appelle au sujet de la visite de l’appartement. Je travaille jusqu’à dix-huit heures, alors je préfère venir samedi matin, si c’est possible. Pouvez-vous me confirmer l’heure par message ? Merci.','He wants to move the visit to Saturday morning','He wants to cancel the rent','He lost his keys','He is selling the apartment'],
+['Listening','🔊 Play once: What must workers do tomorrow?','Attention, demain le chantier ouvrira à sept heures au lieu de huit heures, parce que le béton arrivera tôt. Portez vos casques et vos gants, et ne stationnez pas devant l’entrée principale.','Arrive at 7 and wear helmet and gloves','Bring coffee for the client','Park in front of the entrance','Finish the roof tomorrow'],
+['Reading','« La bibliothèque fermera exceptionnellement vendredi à 16 h pour inventaire. Les retours restent possibles dans la boîte extérieure. » Why does it close early?','', 'For stocktaking','For a holiday party','Because of snow','For repairs to the roof'],
+['Reading','« Bien que le nouveau parc soit apprécié, plusieurs habitants regrettent le manque d’ombre pendant l’été. » The writer’s view is…','','Positive, with one criticism','Completely negative','Against all parks','Only about winter']];
+function examAnswer(i,pick){examAns[i]=pick;render()}
+function canadaHTML(){const th=EXAM_TH[examTest];const r=examResult();
+return `<h2>🇨🇦 Canada Exam — French for PR points</h2>
+<p class="lead"><b>Only exam-focused.</b> Your target: <b>50 additional Express Entry points</b> = French <b>NCLC 7+ in all 4 skills</b> + English <b>CLB 5+ in all 4</b>. French NCLC 7+ without English CLB 5+ = <b>25 points</b>. One skill below NCLC 7 = no French bonus. Weakest skill decides everything.</p>
+<div class="note">⚠️ <b>Express Entry is federal — you must plan to live outside Québec.</b> Québec has its own system (PSTQ): Stream 1 needs oral French level 7+ (listening+speaking) and written level 5+ (reading+writing); French ranking points up to 200 (single) / 160 (with spouse); spouse spoken level 4+. Decide your province first, then train for that target.</div>
+<div class="grid">
+<div class="card"><span class="tag">TARGET LEVEL</span><div class="stat">B2</div><p>NCLC 7 ≈ solid B2. Not perfection — clear, organised, everyday + work French under time pressure.</p></div>
+<div class="card"><span class="tag">TCF CANADA · NCLC 7</span><h3>L 458 · R 453 · W 10 · S 10</h3><p>Listening/Reading /699, Writing/Speaking /20. 39+39 MCQ, 3 writing tasks, 3 speaking tasks. 2 h 47.</p></div>
+<div class="card"><span class="tag">TEF CANADA · NCLC 7</span><h3>L 434 · R 434 · W 428 · S 456</h3><p>All /699, current scoring (tests after 10 Dec 2023 — old charts show different numbers, ignore them). 40+40 MCQ, 2 writing, 2 speaking. 2 h 55.</p></div></div>
+<div class="card" style="margin-top:14px"><span class="tag">SCORE CALCULATOR</span><h3>Am I at 50 points?</h3>
+<div class="scoreGrid">
+<label>Test<select onchange="examTest=this.value;store.set('examTest',examTest);render()"><option ${examTest==='TCF'?'selected':''}>TCF</option><option ${examTest==='TEF'?'selected':''}>TEF</option></select></label>
+${['L','R','W','S'].map(k=>`<label>${{L:'Listening',R:'Reading',W:'Writing',S:'Speaking'}[k]} (need ${th[k]})<input id="ex_${k}" type="number" value="${examScores[k]}" oninput="setExamScore('${k}',this.value)"></label>`).join('')}
+<label>English lowest CLB<select onchange="examEnglish=this.value;store.set('examEnglish',examEnglish);render()">${[0,4,5,6,7,8,9].map(n=>`<option value="${n}" ${+examEnglish===n?'selected':''}>${n===0?'No English test':'CLB '+n}</option>`).join('')}</select></label></div>
+<p style="color:var(--mut);margin-top:8px">${examTest} Canada scores: ${th.max}. Results must be under 2 years old when you apply.</p>
+${r?`<div class="note" style="font-size:17px">${['L','R','W','S'].map(k=>`${k}: <span class="${r.pass[k]?'pass':'fail'}">${examScores[k]} ${r.pass[k]?'✓ NCLC 7+':'✗ below '+th[k]}</span>`).join(' · ')}<br><b style="font-size:22px">${r.pts} additional points</b> ${r.all?(r.pts===50?'🎉 French + English target reached.':'French reached — English CLB 5+ in all 4 unlocks the other 25.'):'— fix weakest first: '+r.weak.join(', ')}</div>
+<div class="row" style="justify-content:flex-start"><button class="btn" onclick="addMock()">💾 Save as mock result</button></div>`:'<p class="lead">Enter a mock score for all 4 skills.</p>'}
+${mockLog.length?`<table class="examTable"><tr><th>Date</th><th>Test</th><th>L</th><th>R</th><th>W</th><th>S</th><th>Points</th></tr>${mockLog.map(m=>`<tr><td>${m.d}</td><td>${m.t}</td><td>${m.s.L}</td><td>${m.s.R}</td><td>${m.s.W}</td><td>${m.s.S}</td><td><b>${m.pts}</b></td></tr>`).join('')}</table>`:''}</div>
+<h3 style="margin:20px 0 10px">Exam format — pick ONE test</h3>
+<div class="grid">
+<div class="card"><h3>TCF Canada</h3><p><b>Listening</b> 39 MCQ · 35 min · played once<br><b>Reading</b> 39 MCQ · 60 min<br><b>Writing</b> 3 tasks · 60 min (60–120 / 120–150 / 120–180 words)<br><b>Speaking</b> 3 tasks · 12 min (interview, get information, give viewpoint)</p></div>
+<div class="card"><h3>TEF Canada</h3><p><b>Reading</b> 40 MCQ · 60 min<br><b>Listening</b> 40 MCQ · 40 min<br><b>Writing</b> 2 tasks · 60 min (continue news story 80+ words; argue opinion 200+)<br><b>Speaking</b> 2 tasks · 15 min (ask ~10 questions; persuade with objections)</p></div>
+<div class="card"><h3>Which for you?</h3><p>Like short varied tasks → TCF. Like one long argument + persuasion → TEF. Either way: <b>speaking + writing are where B2 is won</b> — daily conversation days feed them directly.</p></div></div>
+<h3 style="margin:20px 0 10px">Original practice (exam style, not copied)</h3>
+${EXAM_PRACTICE.map((q,i)=>`<div class="q"><span class="tag">${q[0].toUpperCase()}</span><b>${q[1]}</b>
+${q[2]?`<div class="row" style="justify-content:flex-start"><button class="btn gold" onclick="speakRate('${esc(q[2])}',.92)">🔊 Play once</button></div>`:''}
+${q.slice(3).map(o=>`<button class="opt ${examAns[i]?(o===q[3]?'right':examAns[i]===o?'wrong':''):''}" onclick="examAnswer(${i},'${esc(o)}')">${o}</button>`).join('')}
+${examAns[i]?`<p class="why">${examAns[i]===q[3]?'✅ Correct.':'❌ Answer: '+q[3]}</p>`:''}</div>`).join('')}
+<div class="grid" style="margin-top:14px">
+<div class="card"><span class="tag">WRITING · TIMED</span><h3>Opinion task (120–180 words)</h3>
+<p>« Faut-il interdire les voitures dans le centre des grandes villes ? Donnez votre opinion avec deux arguments et un exemple. »</p>
+<p style="margin-top:8px"><b>Template:</b> À mon avis… · D’abord… · Ensuite… · Par exemple… · Cependant… · En conclusion…</p>
+<textarea id="examWr" placeholder="À mon avis..." oninput="document.getElementById('examWc').textContent=this.value.trim()?this.value.trim().split(/\\s+/).length:0"></textarea>
+<p><b><span id="examWc">0</span> words</b> · target 120–180</p>
+<div class="timer" id="examWrTm">25:00</div><div class="row"><button class="btn" onclick="startExamTimer(25,'examWrTm')">Start 25 min</button>
+<button class="btn alt" onclick="store.set('examWriting',document.getElementById('examWr').value);this.textContent='✓ Saved'">Save</button></div></div>
+<div class="card"><span class="tag">SPEAKING · TIMED</span><h3>Viewpoint + persuasion</h3>
+<p>1) 2 min: present yourself, work, plans in Canada.<br>2) 4 min 30: « Le télétravail rend-il les gens plus heureux ? » Opinion + reasons + example.<br>3) Persuade a friend to join a French course; answer objections (price, time, difficulty).</p>
+<p style="margin-top:8px"><b>Frames:</b> Je pense que… parce que… · Un exemple concret, c’est… · Je comprends ton inquiétude, mais… · Si tu commences maintenant…</p>
+<div class="timer" id="examSpTm">5:00</div><div class="row"><button class="btn gold" onclick="startExamTimer(5,'examSpTm')">Start 5 min</button></div>
+<p style="color:var(--mut)">Record on your phone, listen once, note 3 errors. That review is the training.</p></div></div>
+<h3 style="margin:20px 0 10px">200-day exam roadmap (with Conversations)</h3>
+<div class="grid">
+${[['Days 1–50 · A1','Survival + sounds','Conversation daily + 20 frequency words. Goal: understand slow French, speak in chunks.'],
+['Days 51–100 · A2','Daily life + past/future','Add 2 timed listening/reading sets a week. First mock at Day 100 — score calculator.'],
+['Days 101–150 · B1','Opinions + problems','Writing template weekly, speaking viewpoint 2×/week. Mock every 2 weeks.'],
+['Days 151–200 · B2 / NCLC 7','Exam mode','Full mock every 2 weeks, weakest-skill drills daily, timed writing/speaking. Book test only after 2 mocks at NCLC 7+ all 4.']].map(x=>`<div class="card"><span class="tag">${x[0]}</span><h3>${x[1]}</h3><p>${x[2]}</p></div>`).join('')}</div>
+<div class="note">📚 Official sources (checked Dec 2026): <a href="https://www.canada.ca/en/immigration-refugees-citizenship/campaigns/francophone-immigration-outside-quebec/francophone-immigration-express-entry.html" target="_blank" rel="noopener">Canada.ca — French points in Express Entry</a> · <a href="https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/standard-requirements/language-requirements.html" target="_blank" rel="noopener">Canada.ca — language score charts</a> · <a href="https://www.quebec.ca/en/immigration/permanent/skilled-workers/skilled-worker-selection-program/requirements" target="_blank" rel="noopener">Québec PSTQ requirements</a>. Rules can change — verify before booking/paying. Practice items here are original, exam-style only.</div>`}
+
 function render(){
 $('#tabs').innerHTML=TABS.map(t=>`<button class="tab ${t===curTab?'on':''}" onclick="curTab='${t}';render();window.scrollTo(0,0)">${t}</button>`).join('');
 const p=progress();let h='';
@@ -416,6 +534,8 @@ if(curTab==='Home'){h=`<h2>Today — 45-minute system</h2><p class="lead">One st
 <div class="card"><span class="tag">15 MIN</span><h3>🎧 Listening 3-Pass</h3><p>Alice Ayel story: French subs → dual subs → no English.</p></div>
 <div class="card"><span class="tag">10 MIN</span><h3>🖥️ TV5Monde</h3><p>A1 exercises, or Lawless grammar for today's confusion.</p></div>
 <div class="card"><span class="tag">⚡ NEW</span><h3>Frequency Maxing</h3><p>2,000 most-common words · 20/day · 100 days · sound on every word. Open the Frequency tab.</p></div>
+<div class="card"><span class="tag">💬 200 DAYS</span><h3>Real-Life Conversations</h3><p>Groceries, clients, colleagues, site… one melody conversation a day. Open Conversations tab.</p></div>
+<div class="card"><span class="tag">🇨🇦 EXAM</span><h3>Canada Exam — 50 points</h3><p>NCLC 7 target, score calculator, TEF/TCF training. Open Canada Exam tab.</p></div>
 <div class="card"><span class="tag">5 MIN</span><h3>🃏 Chunks</h3><p>Flashcards tab: English → say French aloud → flip.</p></div>
 <div class="card"><span class="tag">5 MIN</span><h3>🗣️ Shadowing</h3><p>Speak with the audio, same time, copy rhythm.</p></div></div>
 <h2 style="margin-top:26px">Your levels</h2><div class="grid">
@@ -436,6 +556,8 @@ else if(curTab==='Flashcards'){const c=CHUNKS[flashI];h=`<h2>Flashcards — sent
 <button class="btn alt" onclick="toggleKnown(${flashI})">${known.includes(flashI)?'✓ Known':'Mark known'}</button></div>
 <p class="lead" style="text-align:center;margin-top:12px">Card ${flashI+1} / ${CHUNKS.length}</p></div>`}
 else if(curTab==='Frequency'){h=frequencyHTML()}
+else if(curTab==='Conversations'){h=conversationsHTML()}
+else if(curTab==='Canada Exam'){h=canadaHTML()}
 else if(curTab==='Quiz'){const answeredCount=Object.keys(answered).length,correct=Object.values(answered).filter(Boolean).length;
 h=`<h2>Quiz — A1 check</h2><p class="lead">20 questions. Tap an answer, learn from the why. ${quizScore!==null?`Best score: <b>${quizScore}/20</b>.`:''} ${answeredCount?`Now: ${correct}/${answeredCount} correct.`:''}</p>
 ${QUIZ.map((q,qi)=>{const opts=[q[1],...q[2]].sort((a,b)=>(a.length*7+qi)%5-(b.length*7+qi)%5);return `<div class="q"><b>${qi+1}. ${q[0]}</b>${opts.map(o=>{let cls='';if(qi in answered){if(o===q[1])cls='right';else if(answered[qi+'_pick']===o)cls='wrong'}return `<button class="opt ${cls}" onclick="answer(${qi},'${esc(o)}')">${o}</button>`}).join('')}${qi in answered?`<p class="why">💡 ${q[3]}</p>`:''}</div>`}).join('')}
