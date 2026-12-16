@@ -72,6 +72,15 @@ footer{color:var(--mut);text-align:center;padding:24px;font-size:13px}.timer{fon
 .cloze .hiddenPart{background:var(--ink);color:var(--ink);border-radius:8px;padding:0 12px;cursor:pointer}
 .search{width:100%;border:2px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:var(--card);color:var(--ink);margin:10px 0}
 textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:var(--card);color:var(--ink)}
+.melodyHero{background:linear-gradient(120deg,#1e3a8a,#7c3aed 55%,#dc2626);color:#fff;border-radius:20px;padding:20px;margin:16px 0;box-shadow:0 8px 24px rgba(30,58,138,.25)}
+.melodyHero h3{color:#fff;font-size:24px;margin:0 0 6px}.melodyHero p{color:#e0e7ff;line-height:1.55;margin:0}
+.melodyBig{background:#fbbf24;color:#451a03;border:0;border-radius:16px;padding:16px 24px;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #b45309}
+.melodyBig:active{transform:translateY(3px);box-shadow:0 2px 0 #b45309}
+.melodyCtl{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:16px;font-weight:800;font-size:14px}
+.melodyCtl input[type=range]{accent-color:#fbbf24;width:130px}.melodyCtl button{background:rgba(255,255,255,.18);color:#fff;border:2px solid rgba(255,255,255,.55);border-radius:999px;padding:8px 14px;font-weight:900;cursor:pointer}
+.beatDots{display:flex;gap:10px;align-items:center;margin-top:16px}.beatDot{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.3);border:2px solid rgba(255,255,255,.7);transition:all .12s}
+.beatDot.on{background:#fbbf24;transform:scale(1.45);box-shadow:0 0 18px #fbbf24}.beatLabel{font-weight:900;color:#fef3c7}
+.songLine{border-radius:10px;padding:6px 10px;transition:background .2s}.songLine.playing{background:#fef3c7;outline:2px solid var(--gold)}body.dark .songLine.playing{background:#3a2f10}
 </style></head><body>
 <header><div class="wrap hrow"><div>
 <span class="badge">ZERO → C1 · FREE STACK</span><h1>🇫🇷 French Journey</h1>
@@ -286,17 +295,51 @@ const PATTERNS=[
 ["aujourd'hui, je + verb","oh-zhoor-DWEE zhuh","today, I…","Start with today. Your real life becomes the lesson.",[["Aujourd'hui, je travaille.","Today, I work."],["Aujourd'hui, j'apprends.","Today, I learn."],["Aujourd'hui, je pars.","Today, I leave."],["Aujourd'hui, je commence.","Today, I start."]]]];
 let patternI=store.get('patternI',0),clozeI=0,clozeReveal=false,callReveal=false,songLoops=4,songPlaying=false,shadowInt=null;
 function setPattern(i){patternI=i;clozeI=0;clozeReveal=false;callReveal=false;store.set('patternI',i);render()}
-function chantPattern(){stopSpeak();songPlaying=true;const lines=PATTERNS[patternI][4].map(x=>x[0]);let round=0,idx=0;
-const next=()=>{if(!songPlaying)return;if(idx>=lines.length){idx=0;round++;if(round>=songLoops){songPlaying=false;return}}
-try{const u=new SpeechSynthesisUtterance(lines[idx]);u.lang='fr-FR';const v=frVoice();if(v)u.voice=v;u.rate=.78;u.onend=()=>{idx++;setTimeout(next,650)};u.onerror=()=>{idx++;setTimeout(next,650)};speechSynthesis.speak(u)}catch(e){songPlaying=false}};next()}
-function stopChant(){songPlaying=false;stopSpeak()}
+let melodyOn=store.get('melodyOn',true),melodyVol=store.get('melodyVol',70),melodyTempo=store.get('melodyTempo',84);
+let audioCtx=null,melodyGain=null,melodyTimer=null,beatTimer=null,melodyTimeouts=[],melodyState=null;
+const CHORDS=[[48,52,55,60,64],[45,52,57,60,64],[53,57,60,65,69],[55,59,62,67,71]]; // C Am F G
+const ARP=[0,1,2,3,4,3,2,1];
+function ensureAudio(){if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;audioCtx=new AC();melodyGain=audioCtx.createGain();melodyGain.gain.value=melodyVol/100*.55;melodyGain.connect(audioCtx.destination)}if(audioCtx.state==='suspended')audioCtx.resume();return true}
+function setMelodyVol(v){melodyVol=+v;store.set('melodyVol',melodyVol);const l=document.getElementById('melVolLab');if(l)l.textContent=melodyVol+'%';if(melodyGain&&audioCtx)melodyGain.gain.setTargetAtTime(melodyVol/100*.55,audioCtx.currentTime,.03)}
+function setMelodyTempo(v){melodyTempo=+v;store.set('melodyTempo',melodyTempo);const l=document.getElementById('melTempoLab');if(l)l.textContent=melodyTempo+' BPM'}
+function toggleMelody(){melodyOn=!melodyOn;store.set('melodyOn',melodyOn);if(!melodyOn)stopMelody();render()}
+function midiHz(m){return 440*Math.pow(2,(m-69)/12)}
+function playNote(m,t,dur,vol,type){const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type||'triangle';o.frequency.value=midiHz(m);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(melodyGain);o.start(t);o.stop(t+dur+.05)}
+function scheduleStep(step,t,spb){const bar=Math.floor(step/8),eighth=step%8,ch=CHORDS[bar%4];
+if(eighth===0){playNote(ch[0]-12,t,spb*3.6,.20,'sine');ch.slice(1,4).forEach(m=>playNote(m,t,spb*3.8,.045,'sine'))}
+playNote(ch[ARP[eighth]]+12,t,spb*.95,eighth%2?.10:.15,'triangle');
+if(eighth%2===0)playNote(ch[0],t,spb*.45,.07,'sine')}
+function speakLineAt(text,delayMs,rate){const id=setTimeout(()=>{if(!songPlaying)return;try{const u=new SpeechSynthesisUtterance(text);u.lang='fr-FR';const v=frVoice();if(v)u.voice=v;u.rate=rate;speechSynthesis.speak(u)}catch(e){}},Math.max(0,delayMs));melodyTimeouts.push(id)}
+function highlightLine(i){document.querySelectorAll('.songLine').forEach((el,j)=>el.classList.toggle('playing',j===i))}
+function updateBeats(){if(!melodyState||!audioCtx)return;const el=audioCtx.currentTime-melodyState.start;const beat=Math.floor(el/melodyState.spb);const dots=document.querySelectorAll('.beatDot');dots.forEach((d,i)=>d.classList.toggle('on',el>=0&&i===beat%4));const lab=document.getElementById('beatLabel');if(lab)lab.textContent=el<0?'🎵 Melody starting…':beat<4?'🎵 Intro — listen to the tune':(songPlaying?'🎤 Sing / say with the melody':'')}
+function stopMelody(){clearInterval(melodyTimer);clearInterval(beatTimer);melodyTimer=beatTimer=null;melodyTimeouts.forEach(clearTimeout);melodyTimeouts=[];melodyState=null;highlightLine(-1);document.querySelectorAll('.beatDot').forEach(d=>d.classList.remove('on'));const lab=document.getElementById('beatLabel');if(lab)lab.textContent=''}
+function playWithMelody(){stopChant();if(!ensureAudio()){chantPatternTTS();return}songPlaying=true;const lines=PATTERNS[patternI][4].map(x=>x[0]);const spb=60/melodyTempo,stepDur=spb/2,totalBars=1+lines.length*songLoops,totalSteps=totalBars*8;
+melodyGain.gain.cancelScheduledValues(audioCtx.currentTime);melodyGain.gain.setTargetAtTime(melodyVol/100*.55,audioCtx.currentTime,.02);
+melodyState={start:audioCtx.currentTime+.15,spb,nextStep:0,totalSteps};
+lines.forEach((line,i)=>{for(let r=0;r<songLoops;r++){const bar=1+r*lines.length+i;const delay=(melodyState.start+bar*4*spb-audioCtx.currentTime)*1000;speakLineAt(line,delay,Math.min(.95,Math.max(.62,melodyTempo/108)));const hid=setTimeout(()=>{if(songPlaying)highlightLine(i)},Math.max(0,delay));melodyTimeouts.push(hid)}});
+const tick=()=>{if(!melodyState)return;while(melodyState.nextStep<totalSteps&&melodyState.start+melodyState.nextStep*stepDur<audioCtx.currentTime+.18){scheduleStep(melodyState.nextStep,melodyState.start+melodyState.nextStep*stepDur,spb);melodyState.nextStep++}
+if(melodyState.nextStep>=totalSteps&&audioCtx.currentTime>melodyState.start+totalSteps*stepDur){stopChant();const lab=document.getElementById('beatLabel');if(lab)lab.textContent='✓ Chorus done — predict the next line!'}};
+tick();melodyTimer=setInterval(tick,30);beatTimer=setInterval(updateBeats,50);updateBeats();
+const sec=document.getElementById('patternEngine');if(sec)sec.scrollIntoView({behavior:'smooth',block:'start'})}
+function chantPatternTTS(){stopSpeak();songPlaying=true;const lines=PATTERNS[patternI][4].map(x=>x[0]);let round=0,idx=0;
+const next=()=>{if(!songPlaying)return;if(idx>=lines.length){idx=0;round++;if(round>=songLoops){songPlaying=false;highlightLine(-1);return}}
+highlightLine(idx);try{const u=new SpeechSynthesisUtterance(lines[idx]);u.lang='fr-FR';const v=frVoice();if(v)u.voice=v;u.rate=.78;u.onend=()=>{idx++;setTimeout(next,650)};u.onerror=()=>{idx++;setTimeout(next,650)};speechSynthesis.speak(u)}catch(e){songPlaying=false}};next()}
+function chantPattern(){if(melodyOn)playWithMelody();else chantPatternTTS()}
+function stopChant(){songPlaying=false;stopMelody();stopSpeak()}
 function startShadow(){stopShadow();let s=60;const el=document.getElementById('shadowTm');if(el)el.textContent='1:00';chantPattern();
 shadowInt=setInterval(()=>{s--;const e=document.getElementById('shadowTm');if(e)e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s<=0){stopShadow();stopChant()}},1000)}
 function stopShadow(){clearInterval(shadowInt)}
 function patternHTML(){const pat=PATTERNS[patternI];const line=pat[4][clozeI%pat[4].length];
 const words=line[0].replace(/[.!?]/g,'').split(' ');const cut=Math.max(1,Math.ceil(words.length/2));
 const first=words.slice(0,cut).join(' '),rest=words.slice(cut).join(' ');
-return `<h2 style="margin-top:28px">🎵 Pattern Engine + Song Mode</h2>
+return `<div id="patternEngine"></div><h2 style="margin-top:28px">🎵 Pattern Engine + Song Mode</h2>
+<div class="melodyHero"><h3>🎵 Real melody — not just voice</h3><p>Press play: a C–Am–F–G tune starts first (intro bar), then the French lines sing over the chords, one line per bar, ×${songLoops} like a chorus. Follow the yellow beat dots.</p>
+<div class="row" style="justify-content:flex-start"><button class="melodyBig" onclick="playWithMelody()">🎵 Play with Melody</button><button class="btn alt" onclick="stopChant()">⏹ Stop</button></div>
+<div class="beatDots"><span class="beatDot"></span><span class="beatDot"></span><span class="beatDot"></span><span class="beatDot"></span><span class="beatLabel" id="beatLabel">Beat 1 · 2 · 3 · 4</span></div>
+<div class="melodyCtl"><button onclick="toggleMelody()">Melody: ${melodyOn?'ON ✓':'OFF'}</button>
+<label>🔊 Melody volume <span id="melVolLab">${melodyVol}%</span><br><input type="range" min="0" max="100" value="${melodyVol}" oninput="setMelodyVol(this.value)"></label>
+<label>🥁 Tempo <span id="melTempoLab">${melodyTempo} BPM</span><br><input type="range" min="66" max="112" value="${melodyTempo}" oninput="setMelodyTempo(this.value)"></label>
+<span>Tempo applies on next play.</span></div></div>
 <p class="lead">You memorise a full song in 3–4 listens and predict the next line — but studying does not stick. That is not a memory problem, cutie. <b>Songs give your brain melody + rhythm + rhyme + emotion + easy repetition.</b> Studying gives only words. So we learn French like a song: <b>one frame, four beats, repeat, predict, speak.</b> Easy words first. No hard grammar table.</p>
 <div class="grid">
 <div class="card"><h3>🧠 Why songs stick</h3><p>Rhythm cuts language into small chunks. Melody gives each chunk a place. Prediction makes your brain finish the line — and finishing is remembering.</p></div>
@@ -307,9 +350,9 @@ return `<h2 style="margin-top:28px">🎵 Pattern Engine + Song Mode</h2>
 <div class="card" style="margin-top:16px"><span class="tag">SONG MODE · 4 BEATS</span>
 <h3>${pat[0]} <span class="pron" style="font-size:15px">${pat[1]}</span></h3>
 <p class="beats">● ○ ● ○ &nbsp;● ○ ● ○</p>
-${pat[4].map(x=>`<p style="font-size:18px;margin:8px 0"><b>${x[0]}</b> <span style="color:var(--mut)">— ${x[1]}</span> <button class="say" onclick="speakRate('${esc(x[0])}',.75)">🔊</button></p>`).join('')}
+${pat[4].map((x,i)=>`<p class="songLine" id="songLine-${i}" style="font-size:18px;margin:8px 0"><b>${x[0]}</b> <span style="color:var(--mut)">— ${x[1]}</span> <button class="say" onclick="speakRate('${esc(x[0])}',.75)">🔊</button></p>`).join('')}
 <div class="row" style="justify-content:flex-start">
-<button class="btn" onclick="chantPattern()">▶ Chant ×${songLoops} (like a chorus)</button>
+<button class="btn" onclick="chantPattern()">🎵 Chant ×${songLoops} ${melodyOn?'with melody':'voice only'} (like a chorus)</button>
 <button class="btn alt" onclick="songLoops=songLoops===4?2:4;render()">Loops: ${songLoops}</button>
 <button class="btn alt" onclick="stopChant()">⏹ Stop</button></div>
 <p style="color:var(--mut);margin-top:10px">Listen 1st time. Hum/say quietly 2nd. Full voice 3rd and 4th — exactly how a song enters your head.</p></div>
@@ -336,6 +379,7 @@ function wordCard(w){const k=freqKnown.includes(w[0]);return `<div class="wordCa
 function frequencyHTML(){const all=window.FREQ||[];const words=freqDayWords(freqDay);const dk=freqDayKnown(freqDay);
 const q=freqQuery.trim().toLowerCase();const results=q?all.filter(w=>(w[1]+' '+w[2]).toLowerCase().includes(q)).slice(0,60):[];
 return `<h2>⚡ Frequency Maxing — 2,000 words, 100 days</h2>
+<div class="row" style="justify-content:flex-start;margin:0 0 14px"><button class="melodyBig" onclick="playWithMelody()">🎵 Play Pattern with Melody</button><span style="align-self:center;font-weight:800;color:var(--mut)">Real tune + French lines ↓</span></div>
 <p class="lead"><b>20 most-common words a day.</b> The top 100 already cover about 63% of everyday French, top 200 about 70%, and all 2,000 about 90%. Not 2,000 days, cutie — <b>100 focused days</b>, then review cycles until they are automatic. Words alone are not fluency: every day you also listen and speak.</p>
 <div class="grid">
 <div class="card"><div class="stat">${freqKnown.length}/2000</div><p>Words marked known · ${Math.round(freqKnown.length/20)}%</p><div class="bar" style="margin-top:10px"><i style="width:${freqKnown.length/20}%"></i></div></div>
